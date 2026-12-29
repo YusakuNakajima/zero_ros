@@ -425,8 +425,25 @@ R, t = cv2.calibrateHandEye(R_in, t_in, R_target2cam, t_target2cam)
                 </section>
 
                 <section>
+                    <h2 class="msg">MoveIt Calibrationで校正する</h2>
+                    <div style="display: flex; gap: 24px; align-items: center;">
+                        <img data-src="media/moveit_calibration.webp" alt="RVizのHandEyeCalibrationのCalibrateタブ" style="width: 56%; margin: 0;">
+                        <ol style="font-size: 0.55em; line-height: 1.6; margin: 0 0 0 1.2em; flex: 1;">
+                            <li>RVizに HandEyeCalibration を追加</li>
+                            <li><strong>Target</strong>: ボードを作って印刷</li>
+                            <li><strong>Context</strong>: カメラの付け方と座標系を選ぶ</li>
+                            <li><strong>Calibrate</strong>: 腕を動かし、Take sample を押す</li>
+                            <li>12〜15回ほど繰り返す</li>
+                            <li>Save camera pose で保存</li>
+                        </ol>
+                    </div>
+                    <p class="note"><a href="https://github.com/moveit/moveit_calibration/tree/master" target="_blank" style="color: #7dd3fc;">MoveIt Calibration</a> はMoveIt公式の校正ツール。ソースからビルドして使う</p>
+                    <p class="credit">画像: MoveIt Tutorials（<a href="#/credits">図の出典</a>）</p>
+                </section>
+
+                <section>
                     <h2 class="msg">ROSでは、結果をTFに流す</h2>
-                    <p class="note" style="text-align: left;">1. <a href="https://github.com/IFL-CAMP/easy_handeye" target="_blank" style="color: #7dd3fc;">easy_handeye</a> を使うと、姿勢の記録から計算、保存、TFの配信までできる</p>
+                    <p class="note" style="text-align: left;">1. MoveIt Calibration は、固定のTFを配信するlaunchファイルを書き出す</p>
                     <p class="note" style="text-align: left;">2. 自分で計算したときは、固定のTFとして配信する（手先カメラの例。単位は m）</p>
                     <pre style="font-size: 0.48em;"><code class="language-bash"># x y z qx qy qz qw 親 子
 rosrun tf2_ros static_transform_publisher \
@@ -519,8 +536,9 @@ rosrun tf2_ros static_transform_publisher \
                     <li>RealSense D435: <a href="https://commons.wikimedia.org/wiki/File:Intel_Realsense_depth_camera_D435.jpg" target="_blank">Marc Auledas</a>（<a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank">CC BY-SA 4.0</a>）</li>
                     <li>Kinect: <a href="https://commons.wikimedia.org/wiki/File:Xbox-360-Kinect-Standalone.png" target="_blank">Evan-Amos</a>（Public domain）</li>
                     <li>Kinect v2: <a href="https://commons.wikimedia.org/wiki/File:Xbox-One-Kinect.jpg" target="_blank">Evan-Amos</a>（Public domain）</li>
+                    <li>MoveIt Calibrationの画面: <a href="https://github.com/moveit/moveit2_tutorials" target="_blank">MoveIt Tutorials</a>（© Willow Garage, PickNik、<a href="https://github.com/moveit/moveit2_tutorials/blob/main/LICENSE.txt" target="_blank">BSD 3-Clause</a>）</li>
                 </ul>
-                <p class="credit">いずれも Wikimedia Commons から取得し、切り抜き・縮小・WebPへの変換をした。CC BY-SA の画像は、加工後も同じライセンスで提供する</p>
+                <p class="credit">MoveItの画面以外は Wikimedia Commons から取得した。切り抜き・縮小・WebPへの変換をしている。CC BY-SA の画像は、加工後も同じライセンスで提供する</p>
             </section>
         </div>
     </div>
