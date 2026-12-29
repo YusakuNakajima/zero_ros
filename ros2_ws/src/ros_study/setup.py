@@ -16,6 +16,8 @@ setup(
         (os.path.join('share', package_name, 'meshes'), glob.glob(os.path.join('meshes', '**', '*'), recursive=True)),
         (os.path.join('share', package_name, 'config'), glob.glob(os.path.join('config', '**', '*'), recursive=True)),
         (os.path.join('share', package_name, 'rviz'), glob.glob(os.path.join('rviz', '*.rviz'))),
+        (os.path.join('share', package_name, 'srdf'), glob.glob(os.path.join('srdf', '*.xacro'))),
+        (os.path.join('share', package_name, 'worlds'), glob.glob(os.path.join('worlds', '*.sdf'))),
     ],
     install_requires=['setuptools'],
     zip_safe=True,

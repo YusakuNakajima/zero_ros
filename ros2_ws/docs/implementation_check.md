@@ -81,17 +81,23 @@ ros2 run ros_study jtc_with_ik_demo
 
 起動直後は腕が真上に伸び切っており、手先をさらに上げる `jtc_with_ik_demo` は `IK failed to find a solution.` になります。先に `ur_moveit_demo_cpp` で腕を曲げておいてください。
 
+1 の Mock Components 構成（エンドエフェクタ付きモデル）に MoveIt を重ねる場合は、代わりに次で起動します。確認用のコマンドは同じです。
+
+```bash
+# 起動用
+ros2 launch ros_study ur5e_bringup_with_mock_components.launch.py launch_moveit:=true
+```
+
 ## 4. Gazebo
 
 `gz_ros2_control` が必要です（`docker/` のイメージには導入済み）。
 
 ```bash
 # 起動用
-ros2 launch ros_study ur5e_bringup_with_gazebo.launch.py \
-  world_sdf:=$HOME/ros2_ws/src/ros_study/worlds/obstacle_world.sdf
+ros2 launch ros_study ur5e_bringup_with_gazebo.launch.py
 ```
 
-`setup.py` は `worlds/` をインストールしないため、`world_sdf` でソース側のファイルを指定しています。省略すると `Unable to find or download file` で終了します。
+`Unable to find or download file` で終了する場合は、`worlds/` がインストールされていません。`colcon build` をやり直し、`source install/setup.bash` を実行してください。
 
 ```bash
 # 確認用
