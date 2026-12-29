@@ -35,10 +35,10 @@ source install/setup.bash
 ```bash
 ros2 launch ros_study view_ur.launch.py
 ros2 launch ros_study view_ur_with_ee.launch.py
-ros2 launch ros_study ur5e_bringup_with_moveit.launch.py
+ros2 launch ros_study ur5e_bringup_for_real_robot.launch.py  # MoveIt 付き。既定は fake hardware
 ros2 launch ros_study ur5e_bringup_with_mock_components.launch.py
 ros2 run ros_study jtc_demo
-ros2 run ros_study ur_moveit_demo_cpp
+ros2 run ros_study_cpp ur_moveit_demo_cpp
 ```
 
 ## 実装確認
