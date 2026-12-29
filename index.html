@@ -11,22 +11,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ゼロからのROS</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-        }
-    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap"
-        rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
     <style>
         body {
             font-family: 'Inter', 'Noto Sans JP', sans-serif;
         }
     </style>
+    <link rel="stylesheet" href="assets/landing.css">
 </head>
 
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-300 transition-colors duration-300">
@@ -293,39 +286,6 @@
         </div>
     </footer>
 
-    <style type="text/tailwindcss">
-        /* Card: Slate-900（背景より少し明るいが、黒に近い） */
-        .slide-card {
-            @apply bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl p-6 transition-all duration-300 hover:shadow-lg hover:-translate-y-1 flex flex-col;
-        }
-
-        .slide-card-soon {
-            @apply bg-slate-100 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-800 rounded-xl p-6 flex flex-col text-center justify-center;
-        }
-
-        /* Title: Slate-200（明るいグレー） */
-        .slide-title {
-            @apply text-lg font-bold text-slate-800 dark:text-slate-200 mb-2;
-        }
-
-        /* Desc: Slate-400（控えめなグレー） */
-        .slide-description {
-            @apply text-slate-500 dark:text-slate-400 text-sm flex-grow mb-4;
-        }
-
-        .slide-meta {
-            @apply mt-auto pt-2 flex justify-end;
-        }
-
-        .badge {
-            @apply text-xs font-semibold px-3 py-1 rounded-full;
-        }
-
-        /* スライド資料の通し番号 */
-        .deck-number {
-            @apply inline-flex items-center justify-center w-7 h-7 mr-2 rounded-full bg-indigo-600 text-white text-sm font-bold align-middle;
-        }
-    </style>
 
     <script>
         // ダークモード切り替え

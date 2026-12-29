@@ -1,0 +1,37 @@
+/* Source of ../landing.css. Rebuild after changing classes in index.html:
+   npx tailwindcss@3.4.17 -c assets/src/tailwind.config.js -i assets/src/landing.css -o assets/landing.css --minify */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+        /* Card: Slate-900（背景より少し明るいが、黒に近い） */
+        .slide-card {
+            @apply bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl p-6 transition-all duration-300 hover:shadow-lg hover:-translate-y-1 flex flex-col;
+        }
+
+        .slide-card-soon {
+            @apply bg-slate-100 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-800 rounded-xl p-6 flex flex-col text-center justify-center;
+        }
+
+        /* Title: Slate-200（明るいグレー） */
+        .slide-title {
+            @apply text-lg font-bold text-slate-800 dark:text-slate-200 mb-2;
+        }
+
+        /* Desc: Slate-400（控えめなグレー） */
+        .slide-description {
+            @apply text-slate-500 dark:text-slate-400 text-sm flex-grow mb-4;
+        }
+
+        .slide-meta {
+            @apply mt-auto pt-2 flex justify-end;
+        }
+
+        .badge {
+            @apply text-xs font-semibold px-3 py-1 rounded-full;
+        }
+
+        /* スライド資料の通し番号 */
+        .deck-number {
+            @apply inline-flex items-center justify-center w-7 h-7 mr-2 rounded-full bg-indigo-600 text-white text-sm font-bold align-middle;
+        }
+    

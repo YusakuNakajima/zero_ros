@@ -56,11 +56,11 @@
                 <p>本スライド(実践)、教科書(理論)の併用がおススメ</p>
                 <div style="font-size: 0.75em;">
                     <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                        <img src="media/イラストで学ぶロボット工学.jpg" style="width: 14%; margin-right: 20px;">
+                        <img data-src="media/イラストで学ぶロボット工学.jpg" style="width: 14%; margin-right: 20px;">
                         <p style="margin: 0; text-align: left;">イラストが豊富で分かりやすいながらも基礎的な数式を扱っていて最初に読むのにちょうど良い<br>最も基本の位置制御まで扱っている</p>
                     </div>
                     <div style="display: flex; align-items: center;">
-                        <img src="media/実践ロボット制御.jpg" style="width: 14%; margin-right: 20px;">
+                        <img data-src="media/実践ロボット制御.jpg" style="width: 14%; margin-right: 20px;">
                         <p style="margin: 0; text-align: left;">教科書「ロボット制御基礎論」を現在版にブラッシュアップ、理論的な詳しさと実装面までの手引きが充実</p>
                     </div>
                 </div>
@@ -568,7 +568,7 @@
                     <h2>市販だと位置/速度制御が多い</h2>
                     <div style="display: flex; align-items: center; gap: 2em;">
                         <div style="flex: 1;">
-                            <img src="media/ur_robot.png" alt="代表的なロボット" style="width: 100%;">
+                            <img data-src="media/ur_robot.png" alt="代表的なロボット" style="width: 100%;">
                         </div>
                         <div style="flex: 1;">
                             <p>世の中のロボットのほとんどは<strong>位置/速度制御</strong></p>
@@ -590,7 +590,7 @@
                     <h2>ロボットドライバの準備</h2>
                     <div class="slide-layout-image">
                         <div class="slide-image">
-                            <img src="../ros-simulator-connection/media/mock_components.webp" alt="Robot_on_simulator"
+                            <img data-src="../ros-simulator-connection/media/mock_components.webp" alt="Robot_on_simulator"
                                 style="background: rgba(255,255,255,0.1); border-radius: 8px;">
                         </div>
 
@@ -786,7 +786,7 @@ ros2 run rqt_joint_trajectory_controller rqt_joint_trajectory_controller
                     <h2>step1:waypointsの計算</h2>
                     <div style="display: flex; align-items: center; gap: 2em;">
                         <div style="flex: 1;">
-                            <img src="media/waypoints_example.png" alt="目標姿勢計算" style="width: 100%;">
+                            <img data-src="media/waypoints_example.png" alt="目標姿勢計算" style="width: 100%;">
                         </div>
                         <div style="flex: 1;">
                             <ul>
@@ -852,7 +852,7 @@ ros2 run rqt_joint_trajectory_controller rqt_joint_trajectory_controller
                                 <a href="interactive_app/gimbal_lock.html" target="_blank"
                                     style="color: #4CAF50; text-decoration: underline;">アプリ全画面</a>
                             </p>
-                            <iframe src="interactive_app/gimbal_lock.html" width="100%" height="400"
+                            <iframe data-src="interactive_app/gimbal_lock.html" width="100%" height="400"
                                 frameborder="0"></iframe>
                         </div>
                         <div style="flex: 1;">
@@ -882,7 +882,7 @@ ros2 run rqt_joint_trajectory_controller rqt_joint_trajectory_controller
                                 <a href="interactive_app/euler_vs_quat.html" target="_blank"
                                     style="color: #4CAF50; text-decoration: underline;">アプリ全画面</a>
                             </p>
-                            <iframe src="interactive_app/euler_vs_quat.html" width="100%" height="400"
+                            <iframe data-src="interactive_app/euler_vs_quat.html" width="100%" height="400"
                                 frameborder="0"></iframe>
                         </div>
                         <div style="flex: 1;">
@@ -1028,7 +1028,7 @@ ros2 run rqt_joint_trajectory_controller rqt_joint_trajectory_controller
                                 <a href="interactive_app/euler_vs_quat_interpolation.html" target="_blank"
                                     style="color: #4CAF50; text-decoration: underline;">アプリ全画面</a>
                             </p>
-                            <iframe src="interactive_app/euler_vs_quat_interpolation.html" width="100%" height="400"
+                            <iframe data-src="interactive_app/euler_vs_quat_interpolation.html" width="100%" height="400"
                                 frameborder="0"></iframe>
                         </div>
                         <div style="flex: 1;">
@@ -1160,7 +1160,7 @@ ros2 run rqt_joint_trajectory_controller rqt_joint_trajectory_controller
                     <h2>step2:逆運動学(IK)</h2>
                     <div style="display: flex; align-items: center; gap: 2em;">
                         <div style="flex: 1;">
-                            <img src="media/ik_image.webp" alt="逆運動学説明" style="width: 100%;">
+                            <img data-src="media/ik_image.webp" alt="逆運動学説明" style="width: 100%;">
                         </div>
                         <div style="flex: 1;">
                             <p>XYZでロボットの手先姿勢を指定したい<br>
@@ -1321,17 +1321,17 @@ ros2 run rqt_joint_trajectory_controller rqt_joint_trajectory_controller
                     <h2>特異姿勢の3種類（実機の例）</h2>
                     <div style="display: flex; justify-content: center; align-items: flex-end; gap: 24px;">
                         <figure style="flex: none; margin: 0; text-align: center;">
-                            <img src="media/singularity_shoulder_dobot_nova.png" alt="肩関節の特異位置"
+                            <img data-src="media/singularity_shoulder_dobot_nova.webp" alt="肩関節の特異位置"
                                 style="height: 40vh; max-width: none; background: #fff; border-radius: 8px; padding: 6px;">
                             <figcaption style="font-size: 0.5em;"><strong>肩</strong>：手首中心が J1 軸上</figcaption>
                         </figure>
                         <figure style="flex: none; margin: 0; text-align: center;">
-                            <img src="media/singularity_elbow_dobot_nova.png" alt="肘関節の特異位置"
+                            <img data-src="media/singularity_elbow_dobot_nova.webp" alt="肘関節の特異位置"
                                 style="height: 40vh; max-width: none; background: #fff; border-radius: 8px; padding: 6px;">
                             <figcaption style="font-size: 0.5em;"><strong>肘</strong>：J3 = 0°（上腕と前腕が一直線）</figcaption>
                         </figure>
                         <figure style="flex: none; margin: 0; text-align: center;">
-                            <img src="media/singularity_wrist_dobot_nova.png" alt="手首関節の特異位置"
+                            <img data-src="media/singularity_wrist_dobot_nova.webp" alt="手首関節の特異位置"
                                 style="height: 40vh; max-width: none; background: #fff; border-radius: 8px; padding: 6px;">
                             <figcaption style="font-size: 0.5em;"><strong>手首</strong>：J5 = 0°（J4 と J6 が平行）</figcaption>
                         </figure>
@@ -1512,7 +1512,7 @@ ros2 run rqt_joint_trajectory_controller rqt_joint_trajectory_controller
                     <h2>Actionで送った場合の利点</h2>
                     <div style="display: flex; align-items: center; gap: 2em;">
                         <div style="flex: 1;">
-                            <img src="media/JTC_action.png" alt="実行方法" style="width: 100%;">
+                            <img data-src="media/JTC_action.png" alt="実行方法" style="width: 100%;">
                             <p style="font-size: 0.6em;">参考資料: joint_trajectory_controller.md</p>
                         </div>
                         <div style="flex: 1;">
@@ -1528,7 +1528,7 @@ ros2 run rqt_joint_trajectory_controller rqt_joint_trajectory_controller
                     <h2>JointTrajectoryControllerのテスト方法</h2>
                     <div style="display: flex; align-items: center; gap: 2em;">
                         <div style="flex: 1;">
-                            <img src="media/JTC_GUI.png" alt="実行方法" style="width: 100%;">
+                            <img data-src="media/JTC_GUI.png" alt="実行方法" style="width: 100%;">
                         </div>
                         <div style="flex: 1;">
                             <ul style="font-size: 0.9em;">
@@ -1781,10 +1781,10 @@ ros2 run ros_study jtc_with_ik_demo
                     <h2>関節速度計算はなくても良い</h2>
                     <div style="display: flex; align-items: center; gap: 2em;">
                         <div style="flex: 1;">
-                            <img src="media/5D_spline_with_ZEROvolocity_ZEROaccceralation.png" alt="速度0加速度0でのスプライン"
+                            <img data-src="media/5D_spline_with_ZEROvolocity_ZEROaccceralation.webp" alt="速度0加速度0でのスプライン"
                                 style="width: 100%; margin-bottom: 5px;">
                             <p style="font-size: 0.8em; margin-top: 0; margin-bottom: 10px;">waypointsが少ないと波打つ</p>
-                            <img src="media/5D_spline_with_ZEROvolocity_ZEROaccceralation_over_waypoints.png"
+                            <img data-src="media/5D_spline_with_ZEROvolocity_ZEROaccceralation_over_waypoints.webp"
                                 alt="点を増やした場合" style="width: 100%; margin-bottom: 5px;">
                             <p style="font-size: 0.8em; margin-top: 0;">waypointsを増やす滑らか</p>
                         </div>
@@ -1962,7 +1962,7 @@ ros2 run ros_study jtc_with_ik_demo
                     <div style="display: flex; align-items: center; gap: 2em;">
                         <div style="flex: 1;">
                             <iframe width="560" height="315"
-                                src="https://www.youtube.com/embed/ntJkRO_Z41I?si=UvyzDUo3avlFN_5m"
+                                data-src="https://www.youtube.com/embed/ntJkRO_Z41I?si=UvyzDUo3avlFN_5m"
                                 title="YouTube video player" frameborder="0"
                                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                                 referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
@@ -1995,7 +1995,7 @@ ros2 run ros_study jtc_with_ik_demo
                     <p>姿勢をGUIで指定</p>
                     <div style="display: flex; align-items: center; gap: 2em;">
                         <div style="flex: 1;">
-                            <img src="media/moveit_ur.png" alt="姿勢表現" style="width: 100%;">
+                            <img data-src="media/moveit_ur.webp" alt="姿勢表現" style="width: 100%;">
                         </div>
                         <div style="flex: 1;">
                             <ul>
@@ -2012,7 +2012,7 @@ ros2 run ros_study jtc_with_ik_demo
                     <h2>Step2:モーションプランニング</h2>
                     <div style="display: flex; align-items: center; gap: 2em;">
                         <div style="flex: 1;">
-                            <img src="media/moveit_algorithm.png" alt="パスプランニング手法" style="width: 100%;">
+                            <img data-src="media/moveit_algorithm.webp" alt="パスプランニング手法" style="width: 100%;">
                             <p style="font-size: 0.6em;">MoveItで使える手法一覧<br>https://opensource-robotics.tokyo.jp/?p=4313
                             </p>
                         </div>
@@ -2064,7 +2064,7 @@ ros2 run ros_study jtc_with_ik_demo
                     <div style="display: flex; align-items: center; gap: 2em;">
                         <div style="flex: 1;">
                             <iframe width="100%" height="315"
-                                src="https://www.youtube.com/embed/DX9jTBvWrl8?si=4xdRmSrUqBx81UL9"
+                                data-src="https://www.youtube.com/embed/DX9jTBvWrl8?si=4xdRmSrUqBx81UL9"
                                 title="YouTube video player" frameborder="0"
                                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                                 referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
@@ -2422,11 +2422,11 @@ ros2 launch ros_study load_planning_scene.launch.py
                     <div class="slide-layout-image">
                         <div class="image-section dual-images">
                             <div class="image-with-caption">
-                                <img src="media/pestle_tip.png" alt="乳棒座標変換の例" style="max-width: 85%; height: auto;">
+                                <img data-src="media/pestle_tip.webp" alt="乳棒座標変換の例" style="max-width: 85%; height: auto;">
                                 <div class="image-caption">baseから見た乳棒手先</div>
                             </div>
                             <div class="image-with-caption">
-                                <img src="media/spatula_tip.png" alt="ヘラ座標変換の例" style="max-width: 85%; height: auto;">
+                                <img data-src="media/spatula_tip.webp" alt="ヘラ座標変換の例" style="max-width: 85%; height: auto;">
                                 <div class="image-caption">baseから見たヘラの手先</div>
                             </div>
                         </div>
@@ -2441,7 +2441,7 @@ ros2 launch ros_study load_planning_scene.launch.py
                     <h2>座標変換の仕組み</h2>
                     <div class="slide-layout-image">
                         <div class="image-section">
-                            <img src="media/tf_viewer.webp" alt="座標変換の例">
+                            <img data-src="media/tf_viewer.webp" alt="座標変換の例">
                         </div>
                         <div class="text-section">
                             <ul>

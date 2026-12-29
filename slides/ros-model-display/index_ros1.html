@@ -36,7 +36,7 @@
                 <h2>本スライドのゴール</h2>
                 <div class="slide-layout-image">
                     <div class="slide-image">
-                        <img src="media/joint_state_publisher_on_rviz.png" alt="アームとエンドエフェクタ">
+                        <img data-src="media/joint_state_publisher_on_rviz.webp" alt="アームとエンドエフェクタ">
                     </div>
                     <ul>
                         <li>左にようにロボットモデルをRviz上に表示できるようになる</li>
@@ -53,7 +53,7 @@
                 <h2>Rvizとは？</h2>
                 <div class="slide-layout-image">
                     <div class="slide-image">
-                        <img src="media/robot_on_rviz.png" alt="Rviz画面">
+                        <img data-src="media/robot_on_rviz.webp" alt="Rviz画面">
                     </div>
                     <div class="slide-content">
                         <ul>
@@ -109,7 +109,7 @@ source devel detup.bash
                 <h3>このような画面になればok</h3>
                 <div class="slide-layout-image">
                     <div class="image-section">
-                        <img src="media/joint_state_publisher_on_rviz.png" alt="URDF表示デモ">
+                        <img data-src="media/joint_state_publisher_on_rviz.webp" alt="URDF表示デモ">
                     </div>
                     <div class="text-section">
                         <p>右下のGUIで関節を動かせます</p>
@@ -131,7 +131,7 @@ source devel detup.bash
             <section>
                 <h2>ロボットモデル表示の全体像</h2>
                 <div class="slide-image">
-                    <img src="media/display_robot_model.drawio.png" alt="Rvizワークフロー">
+                    <img data-src="media/display_robot_model.drawio.webp" alt="Rvizワークフロー">
                 </div>
                 <div class="slide-content">
                 </div>
@@ -142,7 +142,7 @@ source devel detup.bash
                 <section>
                     <h2>ステップ1：URDFの書き方</h2>
                     <div style="position: relative; display: inline-block;">
-                        <img src="media/display_robot_model.drawio.png" alt="Rvizワークフロー"
+                        <img data-src="media/display_robot_model.drawio.webp" alt="Rvizワークフロー"
                             style="display: block; max-width: 100%;">
                         <div style="position: absolute; 
                                     top: 0; 
@@ -160,7 +160,7 @@ source devel detup.bash
                     <h2>ロボットアームの構造</h2>
                     <div class="slide-layout-image">
                         <div class="image-section">
-                            <img src="media/robot_structure.png" alt="ロボットアーム構造図">
+                            <img data-src="media/robot_structure.png" alt="ロボットアーム構造図">
                         </div>
                         <div class="text-section">
                             <ul>
@@ -197,7 +197,7 @@ source devel detup.bash
                     <p>VS Codeで折りたたんだ</p>
                     <div class="slide-layout-image">
                         <div class="image-section">
-                            <img src="media/urdf_folding.png" alt="URDF folding">
+                            <img data-src="media/urdf_folding.webp" alt="URDF folding">
                         </div>
                         <div class="text-section">
                             <p>←よく見るとlinkとjointが並んでいるだけ</p>
@@ -350,7 +350,7 @@ source devel detup.bash
                 <section>
                     <h2>ステップ2：URDFの表示のlaunchファイル</h2>
                     <div style="position: relative; display: inline-block;">
-                        <img src="media/display_robot_model.drawio.png" alt="Rvizワークフロー"
+                        <img data-src="media/display_robot_model.drawio.webp" alt="Rvizワークフロー"
                             style="display: block; max-width: 100%;">
                         <div style="position: absolute; 
                                     top: 0; 
@@ -366,7 +366,7 @@ source devel detup.bash
                     <h2>launchファイルの解説</h2>
                     <div class="slide-layout-image-code">
                         <div class="image-section">
-                            <img src="media/display_robot_model.drawio.png" alt="ロボットモデル表示フロー">
+                            <img data-src="media/display_robot_model.drawio.webp" alt="ロボットモデル表示フロー">
                             <div style="position: absolute; 
                                     top: 25%; 
                                     left: 0; 
@@ -414,7 +414,7 @@ source devel detup.bash
                 <section>
                     <h2>TF</h2>
                     <div style="position: relative; display: inline-block;">
-                        <img src="media/display_robot_model.drawio.png" alt="Rvizワークフロー"
+                        <img data-src="media/display_robot_model.drawio.webp" alt="Rvizワークフロー"
                             style="display: block; max-width: 100%;">
                         <div style="position: absolute; 
                                     top: 40%; 
@@ -443,11 +443,11 @@ source devel detup.bash
                     <div class="slide-layout-image">
                         <div class="image-section dual-images">
                             <div class="image-with-caption">
-                                <img src="media/pestle_tip.png" alt="乳棒座標変換の例">
+                                <img data-src="media/pestle_tip.webp" alt="乳棒座標変換の例">
                                 <div class="image-caption">baseから見た乳棒手先</div>
                             </div>
                             <div class="image-with-caption">
-                                <img src="media/spatula_tip.png" alt="ヘラ座標変換の例">
+                                <img data-src="media/spatula_tip.webp" alt="ヘラ座標変換の例">
                                 <div class="image-caption">baseから見たヘラの手先</div>
                             </div>
                         </div>
@@ -462,7 +462,7 @@ source devel detup.bash
                     <h2>座標変換の仕組み</h2>
                     <div class="slide-layout-image">
                         <div class="image-section">
-                            <img src="media/tf_viewer.webp" alt="座標変換の例">
+                            <img data-src="media/tf_viewer.webp" alt="座標変換の例">
                         </div>
                         <div class="text-section">
                             <ul>
