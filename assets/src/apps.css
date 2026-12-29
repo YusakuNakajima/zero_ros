@@ -1,0 +1,6 @@
+/* Source of ../apps.css, shared by every interactive_app and environment-setup.
+   Rebuild after changing Tailwind classes in an app:
+   npx tailwindcss@3.4.17 -c assets/src/tailwind.apps.config.js -i assets/src/apps.css -o assets/apps.css --minify */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

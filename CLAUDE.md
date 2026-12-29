@@ -139,6 +139,7 @@ Reveal.initialize({
     * 写真やスクリーンショットはWebPを使う。PNG/JPG/draw.ioの原本は編集用に残す。
     * コードの色付けは `highlight.min.js` の後に `assets/reveal-highlight-lite.js` を読み込む（行番号 `data-line-numbers` が必要なデッキだけ標準プラグインを使う）。
     * トップページのCSSは `assets/landing.css`。`index.html` のTailwindクラスを変えたら `npx tailwindcss@3.4.17 -c assets/src/tailwind.config.js -i assets/src/landing.css -o assets/landing.css --minify` で再生成する。
+    * 埋め込みアプリ（`interactive_app/`）は `cdn.tailwindcss.com` を使わず、`</head>` の直前で共通の `assets/apps.css` を読み込む。クラスを増やしたら `npx tailwindcss@3.4.17 -c assets/src/tailwind.apps.config.js -i assets/src/apps.css -o assets/apps.css --minify` で再生成する。
 * アセット（CSS, JS）はCDNから取得し、高速な読み込みを実現する。
 * モバイル端末でも快適に閲覧できるよう、レスポンシブデザインを適用する。
 * 高速なパフォーマンスを維持する。
