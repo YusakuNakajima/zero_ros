@@ -36,6 +36,13 @@
         .reveal .full { font-size: 0.4em; margin: 0 0 4px; }
         .reveal iframe.app { width: 100%; height: 485px; border: 0; }
         .reveal .src { font-size: 0.4em; line-height: 1.7; }
+        .reveal table.use { width: 100%; font-size: 0.58em; margin: 16px 0; }
+        .reveal table.use th, .reveal table.use td { padding: 9px 14px; vertical-align: middle; }
+        .reveal table.use th, .reveal table.use td:nth-child(2) { white-space: nowrap; }
+        .reveal table.use td:first-child { font-weight: bold; white-space: nowrap; }
+        .reveal table.use tr.best td { background: #1f3b2d; }
+        .reveal table.use tr.best td:first-child { color: #86efac; }
+        .reveal .lead { font-size: 0.65em; margin: 0; line-height: 1.6; }
     </style>
 </head>
 
@@ -117,104 +124,37 @@
                 </section>
             </section>
 
-            <!-- スライド4: カメラの使い方(Webカメラ) -->
+            <!-- スライド4: カメラの使い方 -->
             <section>
                 <section>
-                    <h2>カメラの使い方(Webカメラ)</h2>
-                    <ul>
-                        <li>最も一般的なカメラインターフェース</li>
-                        <li>USBで接続、プラグ&プレイ対応</li>
-                        <li>UVC(USB Video Class)規格</li>
-                        <li>ROSでの豊富なサポート</li>
-                        <li>開発・テスト用途に最適</li>
-                    </ul>
-                </section>
-
-                <section>
-                    <h2>UVCとは</h2>
-                    <ul>
-                        <li>USB Video Class の略</li>
-                        <li>USBカメラの標準規格</li>
-                        <li>ドライバ不要で動作</li>
-                        <li>Linux標準サポート</li>
-                        <li>多くのWebカメラが対応</li>
-                        <li>解像度・フレームレート調整可能</li>
-                    </ul>
-                </section>
-
-                <section>
-                    <h2>ROSで使えるパッケージ</h2>
-                    <p>以下をネットなどでよく見ますが、<br>ROS 2ではusb-camがおススメです</p>
-                </section>
-
-                <section>
-                    <h2>usb-cam(オススメ)</h2>
-                    <ul>
-                        <li>ROS 2で今も保守されている（ROS 1版もある）</li>
-                        <li>aptで入り、すぐ試せる</li>
-                        <li>V4L2を使うので、UVC以外のカメラも扱える</li>
-                        <li>解像度や画素形式はパラメータで指定</li>
-                    </ul>
-                    <pre><code class="language-bash">sudo apt install ros-humble-usb-cam
+                    <h2 class="msg">カメラの使い方: Webカメラ</h2>
+                    <p class="lead">標準規格 <strong>UVC</strong> 対応のUSBカメラなら、Linuxではドライバ不要</p>
+                    <table class="use">
+                        <tr><th>ROSのパッケージ</th><th>使いどころ</th><th>特徴</th></tr>
+                        <tr class="best"><td>usb-cam</td><td>おススメ</td><td>保守中。UVC以外のカメラも扱える</td></tr>
+                        <tr><td>libuvc-camera</td><td>使わない</td><td>ROS 1用（公式のROS 2版はない）</td></tr>
+                        <tr><td>uvc-camera</td><td>使わない</td><td>サポートなし。古い記事で見かける</td></tr>
+                    </table>
+                    <p class="lead">usb-camで試す</p>
+                    <pre style="font-size: 0.5em;"><code class="language-bash">sudo apt install ros-humble-usb-cam
 ros2 run usb_cam usb_cam_node_exe</code></pre>
                 </section>
 
                 <section>
-                    <h2>libuvc-camera</h2>
-                    <ul>
-                        <li>ROS 1用（公式のROS 2版はない）</li>
-                        <li>ROS 1ではよく使われる</li>
-                        <li>ROS 2ではusb-camを使う</li>
-                    </ul>
-                </section>
-
-                <section>
-                    <h2>uvc-camera</h2>
-                    <ul>
-                        <li>現状サポート無し</li>
-                        <li>過去のプロジェクトで使用</li>
-                        <li>新規開発には非推奨</li>
-                    </ul>
+                    <h2 class="msg">カメラの使い方: デプスカメラ（RealSense）</h2>
+                    <p class="lead">カラー画像と距離を同時に取れる。使い方は2通り</p>
+                    <table class="use">
+                        <tr><th>方法</th><th>使いどころ</th><th>特徴</th></tr>
+                        <tr class="best"><td>RealSense ROS</td><td>ロボットと使う</td><td>画像や点群がトピックで届く</td></tr>
+                        <tr><td>PyRealSense</td><td>カメラ単体で使う</td><td>ROSなしで、Pythonから直接使う</td></tr>
+                    </table>
+                    <p class="lead">RealSense ROSを、点群も出して起動する</p>
+                    <pre style="font-size: 0.5em;"><code class="language-bash">sudo apt install ros-humble-realsense2-camera
+ros2 launch realsense2_camera rs_launch.py pointcloud.enable:=true</code></pre>
                 </section>
             </section>
 
-            <!-- スライド5: デプスカメラの使い方(Realsense) -->
-            <section>
-                <section>
-                    <h2>デプスカメラの使い方(RealSense)</h2>
-                    <ul>
-                        <li>Intel製の高性能深度カメラ</li>
-                        <li>RGB + Depth情報を同時取得</li>
-                        <li>ロボットビジョンの定番</li>
-                        <li>Python・C++両方対応</li>
-                        <li>ROS統合パッケージ有り</li>
-                    </ul>
-                </section>
-
-                <section>
-                    <h2>PyRealSense</h2>
-                    <ul>
-                        <li>Pythonでの直接制御</li>
-                        <li>シンプルなAPI</li>
-                        <li>プロトタイピングに最適</li>
-                        <li>リアルタイム処理</li>
-                        <li>カメラ設定の詳細制御</li>
-                    </ul>
-                </section>
-
-                <section>
-                    <h2>RealSense ROS</h2>
-                    <ul>
-                        <li>ROSノードとしてカメラ制御</li>
-                        <li>標準的なROSメッセージ形式</li>
-                        <li>他のROSノードとの連携</li>
-                        <li>Launch ファイルで簡単起動</li>
-                        <li>RVizでのリアルタイム可視化</li>
-                    </ul>
-                </section>
-            </section>
-
-            <!-- スライド6: カメラの内部パラメータ（縦に1枚ずつ） -->
+            <!-- スライド5: カメラの内部パラメータ（縦に1枚ずつ） -->
             <section>
                 <section>
                     <h2 class="msg">カメラの内部パラメータ</h2>
@@ -321,7 +261,7 @@ ros2 run usb_cam usb_cam_node_exe</code></pre>
                 </section>
             </section>
 
-            <!-- スライド7: カメラの外部パラメータ（縦に1枚ずつ） -->
+            <!-- スライド6: カメラの外部パラメータ（縦に1枚ずつ） -->
             <section>
                 <section>
                     <h2 class="msg">カメラの外部パラメータ</h2>
@@ -458,7 +398,7 @@ R, t = cv2.calibrateHandEye(R_in, t_in, R_target2cam, t_target2cam)
                 </section>
             </section>
 
-            <!-- スライド8: 画像処理 -->
+            <!-- スライド7: 画像処理 -->
             <section>
                 <h2>画像処理</h2>
                 <ul>
@@ -471,7 +411,7 @@ R, t = cv2.calibrateHandEye(R_in, t_in, R_target2cam, t_target2cam)
                 </ul>
             </section>
 
-            <!-- スライド9: ポイントクラウド -->
+            <!-- スライド8: ポイントクラウド -->
             <section>
                 <section>
                     <h2>ポイントクラウド</h2>
