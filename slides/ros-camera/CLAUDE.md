@@ -39,8 +39,8 @@ ROS 1版とROS 2版の違いは、タイトルと、「ROSでの校正と歪み�
 - **用途別選択**: 物体検出、位置推定、環境認識、品質検査
 
 ### ROSパッケージ選択
-- **libuvc-camera**: 現在推奨、開発継続中、nodelet対応
-- **usb-cam**: ROS 2で保守中（ROS 1版もある）。aptで入る。V4L2ベース
+- **libuvc-camera**: ROS 1用（公式のROS 2版はない）。ROS 1版のおすすめ、nodelet対応
+- **usb-cam**: ROS 2版のおすすめ（ROS 2版のスライドではlibuvc-cameraより先に置く）。ROS 2で保守中（ROS 1版もある）。aptで入る。V4L2ベース
 - **uvc-camera**: サポート終了、新規開発非推奨
 - **RealSense ROS**: Intel RealSense専用の統合パッケージ
 
@@ -100,7 +100,7 @@ ROS 1版とROS 2版の違いは、タイトルと、「ROSでの校正と歪み�
 
 ### 基礎段階
 1. **Webカメラ設定**: UVC対応カメラでの基本動作確認
-2. **ROSパッケージ**: libuvc-cameraでの画像取得
+2. **ROSパッケージ**: usb-cam（ROS 2）/ libuvc-camera（ROS 1）での画像取得
 3. **基本画像処理**: OpenCVでのフィルタリング・エッジ検出
 4. **ROSメッセージ**: cv_bridgeでの形式変換
 
@@ -119,7 +119,7 @@ ROS 1版とROS 2版の違いは、タイトルと、「ROSでの校正と歪み�
 ## 注意点とベストプラクティス
 
 ### パッケージ選択
-- **libuvc-camera優先**: 継続的な開発とサポート
+- **ROS 2はusb-cam、ROS 1はlibuvc-camera**: 保守されているものを選ぶ
 - **レガシーパッケージ回避**: 開発終了パッケージの使用注意
 - **ROS2対応確認**: 将来的な移行を考慮
 - **ドキュメント確認**: 活発なコミュニティサポート

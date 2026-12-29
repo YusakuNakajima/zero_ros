@@ -144,22 +144,11 @@
 
                 <section>
                     <h2>ROSで使えるパッケージ</h2>
-                    <p>以下をネットなどでよく見ますが、libuvc-cameraがおススメです</p>
+                    <p>以下をネットなどでよく見ますが、<br>ROS 2ではusb-camがおススメです</p>
                 </section>
 
                 <section>
-                    <h2>libuvc-camera(オススメ)</h2>
-                    <ul>
-                        <li>開発継続中</li>
-                        <li>nodeletも使えるのでマルチスレッドにデータを受け取れる</li>
-                        <li>ROS1/ROS2両方対応</li>
-                        <li>カメラパラメータ調整機能</li>
-                        <li>高いパフォーマンス</li>
-                    </ul>
-                </section>
-
-                <section>
-                    <h2>usb-cam</h2>
+                    <h2>usb-cam(オススメ)</h2>
                     <ul>
                         <li>ROS 2で今も保守されている（ROS 1版もある）</li>
                         <li>aptで入り、すぐ試せる</li>
@@ -168,6 +157,15 @@
                     </ul>
                     <pre><code class="language-bash">sudo apt install ros-humble-usb-cam
 ros2 run usb_cam usb_cam_node_exe</code></pre>
+                </section>
+
+                <section>
+                    <h2>libuvc-camera</h2>
+                    <ul>
+                        <li>ROS 1用（公式のROS 2版はない）</li>
+                        <li>ROS 1ではよく使われる</li>
+                        <li>ROS 2ではusb-camを使う</li>
+                    </ul>
                 </section>
 
                 <section>
