@@ -18,6 +18,25 @@
 
     <!-- 共通スタイル読み込み -->
     <link rel="stylesheet" href="../../assets/common-styles.css">
+    <style>
+        .reveal .cards { display: grid; gap: 14px 20px; }
+        .reveal .cards.c2 { grid-template-columns: 1fr 1fr; }
+        .reveal .cards.c3 { grid-template-columns: repeat(3, 1fr); }
+        .reveal .cards figure { margin: 0; background: #262d35; border-radius: 10px; overflow: hidden; font-size: 0.5em; line-height: 1.5; }
+        .reveal .cards img { display: block; width: 100%; height: 215px; margin: 0; object-fit: cover; }
+        .reveal .cards.c2 img { height: 215px; }
+        .reveal .cards figcaption { padding: 8px 14px 12px; text-align: left; }
+        .reveal .cards.c2 figcaption { text-align: center; padding: 5px 10px 7px; }
+        .reveal .cards figcaption strong { display: block; font-size: 1.2em; color: #fde68a; }
+        .reveal .cards.c2 figcaption strong { display: inline; }
+        .reveal .note { font-size: 0.55em; margin: 12px 0 0; line-height: 1.5; }
+        .reveal .credit { font-size: 0.32em; color: #aaa; margin: 10px 0 0; }
+        .reveal .credit a, .reveal .full a { color: #7dd3fc; text-decoration: underline; }
+        .reveal h2.msg { font-size: 1.05em; margin-bottom: 8px; }
+        .reveal .full { font-size: 0.4em; margin: 0 0 4px; }
+        .reveal iframe.app { width: 100%; height: 485px; border: 0; }
+        .reveal .src { font-size: 0.4em; line-height: 1.7; }
+    </style>
 </head>
 
 <body>
@@ -35,30 +54,70 @@
             <!-- スライド2: カメラの用途 -->
             <section>
                 <section>
-                    <h2>カメラの用途</h2>
-                    <ul>
-                        <li>物体検出と位置推定</li>
-                        <li>環境認識・マッピング</li>
-                        <li>品質検査・外観検査</li>
-                        <li>人物・顔認識</li>
-                        <li>動作解析・トラッキング</li>
-                        <li>自動運転・ナビゲーション</li>
-                    </ul>
+                    <h2 class="msg">カメラの用途</h2>
+                    <div class="cards c2">
+                        <figure><img data-src="media/use_detection.webp" alt="机の上の瓶やノートPCを枠で囲んだ検出結果"><figcaption><strong>物体検出</strong>：何がどこに写っているか</figcaption></figure>
+                        <figure><img data-src="media/use_inspection.webp" style="object-fit: contain; background: #fff;" alt="ベルトコンベア上の部品をカメラで調べる装置の図"><figcaption><strong>外観検査</strong>：キズや欠けを見つける</figcaption></figure>
+                        <figure><img data-src="media/use_person.webp" style="object-position: 50% 15%;" alt="デプスカメラで撮った人の点群"><figcaption><strong>人物認識・動作解析</strong>：人の位置や動き</figcaption></figure>
+                        <figure><img data-src="media/use_mapping.webp" alt="交差点の3次元点群"><figcaption><strong>環境認識・地図作成</strong>（図はLiDARの例）</figcaption></figure>
+                    </div>
+                    <p class="credit">画像: Wikimedia Commons（切り抜き・縮小）。作者とライセンスは<a href="#/credits">図の出典</a></p>
                 </section>
 
                 <section>
-                    <h2>物体検出と位置推定</h2>
-                    <ul>
-                        <li>2Dカメラ：物体の識別・分類</li>
-                        <li>デプスカメラ：3D位置情報の取得</li>
-                        <li>ステレオカメラ：視差による距離計測</li>
-                        <li>RGB-Dカメラ：色情報＋深度情報</li>
-                        <li>用途：ピック&プレース、検査作業</li>
-                    </ul>
+                    <h2 class="msg">物をつかむには、距離も要る</h2>
+                    <svg viewBox="0 0 960 330" style="width: 100%;" role="img" aria-label="カラー画像の検出位置と距離から3次元位置を求める流れ">
+                        <defs><marker id="u-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#cbd5e1"/></marker></defs>
+                        <g font-size="20" fill="#f2f4f6" text-anchor="middle">
+                            <rect x="20" y="50" width="250" height="180" rx="6" fill="#334155"/>
+                            <rect x="20" y="170" width="250" height="60" fill="#7c5434"/>
+                            <path d="M150 105h50v80h-50z" fill="#f87171"/><path d="M200 120q25 0 25 24t-25 24" fill="none" stroke="#f87171" stroke-width="8"/>
+                            <rect x="138" y="92" width="102" height="104" fill="none" stroke="#fbbf24" stroke-width="4"/>
+                            <text x="189" y="82" fill="#fde68a">cup</text>
+                            <text x="145" y="32">2Dカメラ</text><text x="145" y="265" fill="#fde68a">画素の位置 (u, v)</text>
+                            <text x="305" y="150" font-size="34">＋</text>
+                            <rect x="340" y="50" width="250" height="180" rx="6" fill="#1e3a5f"/>
+                            <path d="M340 230v-60h250v60z" fill="#3b82c4"/>
+                            <path d="M470 105h50v80h-50z" fill="#bae6fd"/><path d="M520 120q25 0 25 24t-25 24" fill="none" stroke="#bae6fd" stroke-width="8"/>
+                            <text x="465" y="32">デプスカメラ</text><text x="465" y="265" fill="#bae6fd">その画素までの距離 Z</text>
+                            <line x1="605" y1="142" x2="675" y2="142" stroke="#cbd5e1" stroke-width="4" marker-end="url(#u-a)"/>
+                            <path d="M690 215h250" stroke="#cbd5e1" stroke-width="4"/>
+                            <path d="M800 150h44v65h-44z" fill="#f87171"/>
+                            <path d="M822 50v45M785 95h74M785 95v55M859 95v55" fill="none" stroke="#4ade80" stroke-width="8"/>
+                            <text x="815" y="32">ロボット</text><text x="815" y="265" fill="#bbf7d0">3D位置 (X, Y, Z)</text>
+                            <text x="480" y="315" fill="#b4bec8" font-size="18">(u, v) と Z を (X, Y, Z) に直すときに、カメラの内部パラメータを使う</text>
+                        </g>
+                    </svg>
+                    <p class="note">2Dカメラは「何か」を見分けるのが得意。距離はデプスカメラで補う</p>
                 </section>
             </section>
 
-            <!-- スライド3: カメラの使い方(Webカメラ) -->
+            <!-- スライド3: ハードウェア -->
+            <section>
+                <section>
+                    <h2 class="msg">よく使われるカメラ</h2>
+                    <div class="cards c3">
+                        <figure><img data-src="media/cam_webcam.webp" alt="Logitech C922"><figcaption><strong>Webカメラ</strong>例: Logitech C922<br>接続: USB（UVC）<br>安くてすぐ動く。試作に</figcaption></figure>
+                        <figure><img data-src="media/cam_module.webp" alt="Raspberry Pi Camera Module V2"><figcaption><strong>カメラモジュール</strong>例: Raspberry Pi Camera V2<br>接続: CSI（基板に直結）<br>小さく軽い。移動ロボットに</figcaption></figure>
+                        <figure><img data-src="media/cam_industrial.webp" alt="SVS-Vistek EXO Tracer"><figcaption><strong>産業用カメラ</strong>例: SVS-Vistek EXO Tracer<br>接続: GigE、USB3 など<br>レンズを選べ、撮影の瞬間も制御できる</figcaption></figure>
+                    </div>
+                    <p class="note">まずはWebカメラで十分。動く物を正確に測るなら産業用カメラを検討する</p>
+                    <p class="credit">画像: Wikimedia Commons（切り抜き・縮小）。作者とライセンスは<a href="#/credits">図の出典</a></p>
+                </section>
+
+                <section>
+                    <h2 class="msg">よく使われるデプスカメラ</h2>
+                    <div class="cards c3">
+                        <figure><img data-src="media/depth_d435.webp" alt="RealSense D435"><figcaption><strong>ステレオ方式</strong>例: RealSense D435<br>左右のカメラの見え方の差<br>推奨距離: 約0.3〜3 m</figcaption></figure>
+                        <figure><img data-src="media/depth_kinect1.webp" alt="Xbox 360用Kinect"><figcaption><strong>構造化光方式</strong>例: 初代Kinect（生産終了）<br>投影した模様のずれ<br>距離: 約0.8〜4 m</figcaption></figure>
+                        <figure><img data-src="media/depth_kinect2.webp" alt="Xbox One用Kinect"><figcaption><strong>ToF方式</strong>例: Kinect v2（生産終了）<br>光が戻るまでの時間<br>距離: 約0.5〜4.5 m</figcaption></figure>
+                    </div>
+                    <p class="note">透明な物、鏡のように光る物、黒い物は苦手。買う前にROSの対応を確認する</p>
+                    <p class="credit">画像: Wikimedia Commons（切り抜き・縮小）。作者とライセンスは<a href="#/credits">図の出典</a></p>
+                </section>
+            </section>
+
+            <!-- スライド4: カメラの使い方(Webカメラ) -->
             <section>
                 <section>
                     <h2>カメラの使い方(Webカメラ)</h2>
@@ -119,7 +178,7 @@
                 </section>
             </section>
 
-            <!-- スライド4: デプスカメラの使い方(Realsense) -->
+            <!-- スライド5: デプスカメラの使い方(Realsense) -->
             <section>
                 <section>
                     <h2>デプスカメラの使い方(RealSense)</h2>
@@ -155,20 +214,99 @@
                 </section>
             </section>
 
-            <!-- スライド5: カメラの内部パラメータ調整 -->
+            <!-- スライド6: カメラの内部パラメータ（縦に1枚ずつ） -->
             <section>
-                <h2>カメラの内部パラメータ調整</h2>
-                <ul>
-                    <li>カメラキャリブレーション</li>
-                    <li>焦点距離・主点の補正</li>
-                    <li>レンズ歪み補正</li>
-                    <li>チェッカーボードパターン使用</li>
-                    <li>OpenCVキャリブレーション機能</li>
-                    <li>ROSでは camera_calibration パッケージ</li>
-                </ul>
+                <section>
+                    <h2 class="msg">カメラの内部パラメータ</h2>
+                    <svg viewBox="0 0 960 250" style="width: 100%;" role="img" aria-label="この章の流れ">
+                        <defs><marker id="i-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#cbd5e1"/></marker></defs>
+                        <g text-anchor="middle" fill="#f2f4f6" font-size="17">
+                            <g stroke-width="2"><rect x="10" y="50" width="200" height="130" rx="10" fill="#1e3a5f" stroke="#7dd3fc"/><rect x="257" y="50" width="200" height="130" rx="10" fill="#3b2f1e" stroke="#fbbf24"/><rect x="504" y="50" width="200" height="130" rx="10" fill="#3b1e2a" stroke="#ff8d66"/><rect x="751" y="50" width="200" height="130" rx="10" fill="#1e3f2a" stroke="#4ade80"/></g>
+                            <g stroke="#cbd5e1" stroke-width="3" marker-end="url(#i-a)"><path d="M212 115h42" marker-end="url(#i-a)"/><path d="M459 115h42" marker-end="url(#i-a)"/><path d="M706 115h42" marker-end="url(#i-a)"/></g>
+                            <g font-size="24" font-weight="bold"><text x="110" y="95">仕組み</text><text x="357" y="95">モデル</text><text x="604" y="95">歪み</text><text x="851" y="95">校正</text></g>
+                            <text x="110" y="130">光が像になる</text><text x="110" y="157">ぼけと絞り</text>
+                            <text x="357" y="130">ピンホール</text><text x="357" y="157">f と c</text>
+                            <text x="604" y="130">レンズによる</text><text x="604" y="157">位置のずれ</text>
+                            <text x="851" y="130">値を推定して</text><text x="851" y="157">歪みを取る</text>
+                        </g>
+                    </svg>
+                    <p class="note">ゴール: 画素の位置を実際の位置に直すために、なぜ校正と歪み補正が必要かを説明できる</p>
+                </section>
+
+                <section>
+                    <h2 class="msg">レンズは、1点から出た光を1点に集める</h2>
+                    <p class="full"><a href="interactive_app/camera_model.html#lens" target="_blank">全画面表示</a></p>
+                    <iframe class="app" data-src="interactive_app/camera_model.html?step=lens" title="レンズは、1点から出た光を1点に集める"></iframe>
+                    <p class="note">「ピントを合わせる」を押すと、光の集まる位置にセンサが来て、ぼけが消える</p>
+                </section>
+
+                <section>
+                    <h2 class="msg">絞ると、ピントの合う範囲が広がる</h2>
+                    <p class="full"><a href="interactive_app/camera_model.html#blur" target="_blank">全画面表示</a></p>
+                    <iframe class="app" data-src="interactive_app/camera_model.html?step=blur" title="絞ると、ピントの合う範囲が広がる"></iframe>
+                    <p class="note">F値を大きくすると黄色の範囲が広がる。ただし光の量は減り、画像は暗くなる</p>
+                </section>
+
+                <section>
+                    <h2 class="msg">写る大きさは、物の大きさ ÷ 距離で決まる</h2>
+                    <p class="full"><a href="interactive_app/camera_model.html#pinhole" target="_blank">全画面表示</a></p>
+                    <iframe class="app" data-src="interactive_app/camera_model.html?step=pinhole" title="写る大きさは、物の大きさ ÷ 距離で決まる"></iframe>
+                    <p class="note">2つのボタンを押しても像は同じ大きさ。だから画像1枚だけでは距離が分からない</p>
+                </section>
+
+                <section>
+                    <h2 class="msg">内部パラメータは、位置を画素に直す数</h2>
+                    <p class="full"><a href="interactive_app/camera_model.html#k" target="_blank">全画面表示</a></p>
+                    <iframe class="app" data-src="interactive_app/camera_model.html?step=k" title="内部パラメータは、位置を画素に直す数"></iframe>
+                    <p class="note">f は倍率、(cx, cy) は光軸が画像と交わる位置。この4つの数を行列 K にまとめる</p>
+                </section>
+
+                <section>
+                    <h2 class="msg">歪みは、点の写る場所がずれること</h2>
+                    <p class="full"><a href="interactive_app/camera_model.html#dist" target="_blank">全画面表示</a></p>
+                    <iframe class="app" data-src="interactive_app/camera_model.html?step=dist" title="歪みは、点の写る場所がずれること"></iframe>
+                    <p class="note">外側ほどずれが大きい。ぼけとは別の現象なので、絞っても直らない</p>
+                </section>
+
+                <section>
+                    <h2 class="msg">3Dの点が画素になるまで</h2>
+                    <p class="full"><a href="interactive_app/camera_model.html#all" target="_blank">全画面表示</a></p>
+                    <iframe class="app" data-src="interactive_app/camera_model.html?step=all" title="3Dの点が画素になるまで"></iframe>
+                    <p class="note">割る → 歪ませる → f を掛けて c を足す。f、c、k1 はカメラごとに違うので測る必要がある</p>
+                </section>
+
+                <section>
+                    <h2 class="msg">校正では、ボードを画面の隅まで写す</h2>
+                    <p class="full"><a href="interactive_app/camera_model.html#calib" target="_blank">全画面表示</a></p>
+                    <iframe class="app" data-src="interactive_app/camera_model.html?step=calib" title="校正では、ボードを画面の隅まで写す"></iframe>
+                    <p class="note">再投影誤差は、点がある場所だけの採点。小さくても、隅まで正しいとは限らない</p>
+                </section>
+
+                <section>
+                    <h2 class="msg">ROSでの校正と歪み補正</h2>
+                    <p class="note" style="text-align: left;">1. ボードを見せて推定する（内側の角が8×6個、1マス25 mmの例）</p>
+                    <pre style="font-size: 0.5em;"><code class="language-bash">ros2 run camera_calibration cameracalibrator \
+  --size 8x6 --square 0.025 \
+  --ros-args -r image:=/camera/image_raw</code></pre>
+                    <p class="note" style="text-align: left;">2. 結果は CameraInfo の <code>K</code>（f と c）と <code>D</code>（歪み）に入る</p>
+                    <p class="note" style="text-align: left;">3. 歪みを取った画像を配信する</p>
+                    <pre style="font-size: 0.5em;"><code class="language-bash">ros2 launch image_proc image_proc.launch.py namespace:=camera</code></pre>
+                    <ul style="font-size: 0.55em; margin-top: 16px;">
+                        <li>ボードは四隅へ動かし、傾けた画像や、近い・遠い画像も撮る</li>
+                        <li><code>image_raw</code> は補正前、<code>image_rect</code> は補正後。二重に補正しない</li>
+                        <li>ピントやズームを変えたら、校正をやり直す</li>
+                    </ul>
+                </section>
+
+                <section>
+                    <h2 class="msg">歪みを取らないと、ロボットの手がずれる</h2>
+                    <p class="full"><a href="interactive_app/camera_model.html#why" target="_blank">全画面表示</a></p>
+                    <iframe class="app" data-src="interactive_app/camera_model.html?step=why" title="歪みを取らないと、ロボットの手がずれる"></iframe>
+                    <p class="note">「補正あり」に切り替えると、ずれが消える。端にある物ほど、補正の効果が大きい</p>
+                </section>
             </section>
 
-            <!-- スライド6: カメラの外部パラメータ調整 -->
+            <!-- スライド7: カメラの外部パラメータ調整 -->
             <section>
                 <section>
                     <h2>カメラの外部パラメータ調整</h2>
@@ -193,7 +331,7 @@
                 </section>
             </section>
 
-            <!-- スライド7: 画像処理 -->
+            <!-- スライド8: 画像処理 -->
             <section>
                 <h2>画像処理</h2>
                 <ul>
@@ -206,7 +344,7 @@
                 </ul>
             </section>
 
-            <!-- スライド8: ポイントクラウド -->
+            <!-- スライド9: ポイントクラウド -->
             <section>
                 <section>
                     <h2>ポイントクラウド</h2>
@@ -255,6 +393,24 @@
                 <br>
                 <p><a href="../../index.html" style="color: #3b82f6; text-decoration: underline; font-size: 1.2em;">←
                         シリーズ一覧に戻る</a></p>
+            </section>
+
+            <!-- 図の出典 -->
+            <section id="credits">
+                <h2 class="msg">図の出典</h2>
+                <ul class="src">
+                    <li>物体検出: <a href="https://commons.wikimedia.org/wiki/File:Detected-with-YOLO--Schreibtisch-mit-Objekten.jpg" target="_blank">MTheiler</a>（<a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank">CC BY-SA 4.0</a>）</li>
+                    <li>LiDARの点群: <a href="https://commons.wikimedia.org/wiki/File:Ouster_OS1-64_lidar_point_cloud_of_intersection_of_Folsom_and_Dore_St,_San_Francisco.png" target="_blank">Daniel L. Lu</a>（<a href="https://creativecommons.org/licenses/by/4.0" target="_blank">CC BY 4.0</a>）</li>
+                    <li>外観検査: <a href="https://commons.wikimedia.org/wiki/File:Machine_Vision_System.jpg" target="_blank">European Editors</a>（<a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank">CC BY-SA 4.0</a>）</li>
+                    <li>人物の点群: <a href="https://commons.wikimedia.org/wiki/File:Point_cloud_person_acquired_with_time_of_flight_camera.png" target="_blank">Andrea Bernardi</a>（<a href="https://creativecommons.org/licenses/by-sa/3.0" target="_blank">CC BY-SA 3.0</a>）</li>
+                    <li>Webカメラ: <a href="https://commons.wikimedia.org/wiki/File:Webcam_(Logitech_c922).jpg" target="_blank">Zsinytwiki</a>（<a href="http://creativecommons.org/publicdomain/zero/1.0/deed.en" target="_blank">CC0</a>）</li>
+                    <li>カメラモジュール: <a href="https://commons.wikimedia.org/wiki/File:1638_-_Raspberry_Pi_Camera_V2_(cropped).jpg" target="_blank">Sven.petersen</a>（<a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank">CC BY-SA 4.0</a>）</li>
+                    <li>産業用カメラ: <a href="https://commons.wikimedia.org/wiki/File:SVS_Vistek_EXO_Tracer_8318.jpg" target="_blank">Ginkgomaier</a>（<a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank">CC BY-SA 4.0</a>）</li>
+                    <li>RealSense D435: <a href="https://commons.wikimedia.org/wiki/File:Intel_Realsense_depth_camera_D435.jpg" target="_blank">Marc Auledas</a>（<a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank">CC BY-SA 4.0</a>）</li>
+                    <li>Kinect: <a href="https://commons.wikimedia.org/wiki/File:Xbox-360-Kinect-Standalone.png" target="_blank">Evan-Amos</a>（Public domain）</li>
+                    <li>Kinect v2: <a href="https://commons.wikimedia.org/wiki/File:Xbox-One-Kinect.jpg" target="_blank">Evan-Amos</a>（Public domain）</li>
+                </ul>
+                <p class="credit">いずれも Wikimedia Commons から取得し、切り抜き・縮小・WebPへの変換をした。CC BY-SA の画像は、加工後も同じライセンスで提供する</p>
             </section>
         </div>
     </div>

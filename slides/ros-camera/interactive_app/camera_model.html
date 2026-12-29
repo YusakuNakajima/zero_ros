@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>カメラの内部パラメータ</title>
+<!--
+  1ファイルに全ステップを入れ、?step=名前 で1つだけ表示する（スライドの iframe 用）。
+  step なしで開くと、章のタブで行き来できる。
+  lens / blur / pinhole / k / dist / all / calib / why
+-->
+<style>
+:root{color-scheme:dark;--bg:#191919;--ink:#f2f4f6;--sub:#b4bec8;--line:#3d4853;--soft:#262d35;--blue:#6fb2f2;--red:#ff8d66;--ray:#ffc94a;--green:#6fd08c;--yel:#ffd84a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif}
+main{max-width:1000px;margin:auto;padding:6px 14px}
+nav{display:flex;flex-wrap:wrap;gap:4px;max-width:1000px;margin:auto;padding:10px 14px 0}
+nav a{color:var(--ink);text-decoration:none;padding:6px 12px;border:1px solid var(--line);border-radius:6px;font-size:14px}
+nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
+section{display:none}section.on{display:block}
+svg{display:block;width:100%;height:auto}svg text{fill:var(--ink);font-size:15px}
+.o{background:var(--yel);color:#101418;font-weight:700;font-size:18px;line-height:1.45;padding:7px 14px;margin:6px 0;border-radius:4px}
+.c{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:2px 24px;font-size:15px}
+.c label{display:flex;justify-content:space-between;gap:8px}
+input[type=range]{width:100%;height:30px;margin:0;accent-color:var(--blue)}
+button{font:inherit;font-size:15px;min-height:36px;padding:3px 14px;border:1px solid var(--sub);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.r{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0}
+small{font-size:13px;color:var(--sub)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.two svg{max-height:300px}
+.st{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:14px 0 18px}
+.st div{background:var(--soft);padding:14px;border-radius:6px}.st div:last-child{background:var(--yel);color:#101418}
+.st b,.st strong{display:block}.st strong{font-size:19px;line-height:1.4;margin-top:6px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+</style>
+</head>
+<body>
+<nav id="nav" aria-label="ステップ"></nav>
+<main>
+<section id="lens"><svg id="s1" role="img" aria-label="レンズによる結像"></svg><div class="o" id="o1" aria-live="polite"></div><div class="c" id="c1"></div><div class="r"><button id="focus">ピントを合わせる</button></div></section>
+<section id="blur"><svg id="s2" role="img" aria-label="距離とぼけの関係"></svg><div class="o" id="o2" aria-live="polite"></div><div class="r" id="fn" role="group" aria-label="F値"></div><div class="c" id="c2"></div><small>焦点距離25 mm、画素5 µmでの計算例</small></section>
+<section id="pinhole"><svg id="s3" role="img" aria-label="相似な三角形"></svg><div class="o" id="o3" aria-live="polite"></div><div class="c" id="c3"></div><div class="r"><button id="pa">100 mmの物を1 m先に</button><button id="pb">200 mmの物を2 m先に</button></div></section>
+<section id="k"><svg id="s4" role="img" aria-label="画像上の主点と点"></svg><div class="o" id="o4" aria-live="polite"></div><div class="c" id="c4"></div></section>
+<section id="dist"><svg id="s5" role="img" aria-label="歪んだ格子"></svg><div class="o" id="o5" aria-live="polite"></div><div class="c" id="c5"></div><small>破線: 本来の位置　青線: 実際に写る位置　赤: ずれ</small></section>
+<section id="calib"><div class="two"><div><b>小さく中央だけ</b> <small id="t6"></small><svg id="s6" viewBox="-322 -242 644 484" role="img" aria-label="中央だけの場合"></svg></div><div><b>中央と四隅</b> <small id="t7"></small><svg id="s7" viewBox="-322 -242 644 484" role="img" aria-label="四隅まで撮った場合"></svg></div></div><div class="o" id="o6" aria-live="polite"></div><div class="r"><button id="again">もう一度撮る</button></div><small>黄: 撮れた角　赤破線: 本当の歪み　青: 推定した歪み（f は既知とし、歪みだけを推定した簡単な計算）</small></section>
+<section id="why"><svg id="s8" role="img" aria-label="歪みを補正しない場合の把持位置のずれ"></svg><div class="o" id="o8" aria-live="polite"></div><div class="r" id="und" role="group" aria-label="歪み補正"><button data-u="0">補正なし</button><button data-u="1">補正あり</button></div><div class="c" id="c8"></div><small>カメラを真下に向けて置いた作業台を横から見た図。f = 600 px、640 × 480 px のカメラでの計算例</small></section>
+<section id="all"><div class="st" id="st" aria-live="polite"></div><div class="c" id="c7"></div></section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i);
+const S={a:240,d:150,D:110,N:2.8,a0:1000,a1:500,X:100,Z:1000,f:600,cx:320,cy:240,k:-.2,seed:6,px:300,py:-150,pz:1000,wx:400,wz:1000,u:0};
+const STEPS=[['lens','結像'],['blur','ぼけと絞り'],['pinhole','ピンホール'],['k','f と c'],['dist','歪み'],['all','計算の全体'],['calib','校正'],['why','なぜ補正するか']];
+const q=new URLSearchParams(location.search).get('step'),embed=STEPS.some(t=>t[0]===q);
+const cur=()=>embed?q:(STEPS.some(t=>t[0]===location.hash.slice(1))?location.hash.slice(1):'lens');
+const C={c1:[['a','物体までの距離 a',160,320,5,'mm'],['d','センサまでの距離',90,200,1,'mm'],['D','絞りの直径',6,140,2,'mm']],
+c2:[['a0','ピントを合わせた距離',500,2000,50,'mm'],['a1','見る物の距離',300,3000,50,'mm']],
+c3:[['X','物の大きさ X',50,300,10,'mm'],['Z','距離 Z',1000,3000,50,'mm'],['f','焦点距離 f',300,1200,10,'px']],
+c4:[['f','焦点距離 fx = fy',300,1200,10,'px',2],['cx','主点 cx',220,420,5,'px'],['cy','主点 cy',140,340,5,'px']],
+c5:[['k','歪み係数 k1',-.3,.3,.02,'']],
+c7:[['px','X',-500,500,10,'mm'],['py','Y',-400,400,10,'mm'],['pz','Z',800,3000,50,'mm'],['f','焦点距離 f',300,1200,10,'px',3],['k','歪み係数 k1',-.3,.3,.02,'',3]],
+c8:[['wx','物体の位置（中心から）',0,500,10,'mm'],['k','歪み係数 k1',-.3,.3,.02,'',2]]};
+const inp=[];
+for(const g in C)$(g).innerHTML=C[g].map(([k,l,a,b,s,u,n])=>{const id='i-'+k+(n||'');inp.push([id,k,u,s]);return`<div><label for="${id}"><span>${l}</span><b id="${id}-v"></b></label><input type="range" id="${id}" min="${a}" max="${b}" step="${s}"></div>`}).join('');
+$('fn').innerHTML=[2.8,5.6,11,16].map(n=>`<button data-n="${n}">F${n}</button>`).join('');
+const L=(a,b,c,d,o,w=1.5,e='')=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="var(--${o})" stroke-width="${w}" ${e}/>`,
+T=(x,y,t,a='middle',o='ink')=>`<text x="${x}" y="${y}" text-anchor="${a}" style="fill:var(--${o})">${t}</text>`,P=(x,y,r,o)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="var(--${o})"/>`,DA='stroke-dasharray="5 5"';
+// 図の座標は横 -60〜740 で共通
+const fig=(id,h,body)=>{const e=$(id);e.setAttribute('viewBox',`-60 0 800 ${h}`);e.innerHTML=body};
+const clampT=x=>Math.max(60,Math.min(620,x));
+function lens(){const F=80,X=350,Y=112,{a,d,D}=S,b=F*a/(a-F),yi=45*b/a,g=D/2,bl=D*Math.abs(d-b)/b;
+ let o=L(20,Y,660,Y,'line',1,DA)+`<ellipse cx="${X}" cy="${Y}" rx="11" ry="82" fill="var(--blue)" fill-opacity=".25" stroke="var(--blue)"/>`+L(X,Y-88,X,Y-g,'ink',5)+L(X,Y+g,X,Y+88,'ink',5);
+ for(const h of[-g,-g/2,0,g/2,g]){const y=h+(yi-h)*d/b;o+=L(X-a,Y-45,X,Y+h,'ray')+L(X,Y+h,X+d,Y+y,'ray');if(d<b)o+=L(X+d,Y+y,X+b,Y+yi,'ray',1,DA)}
+ const c=yi*d/b;
+ fig('s1',240,o+L(X-a,Y,X-a,Y-45,'red',5)+P(X-a,Y-45,6,'red')+L(X+d,Y-88,X+d,Y+100,'ink',3)+L(X+d,Y+c-bl/2-1.5,X+d,Y+c+bl/2+1.5,'red',8)+P(X+b,Y+yi,5,'blue')+T(X-a,232,'物体')+T(X,232,'レンズ')+T(X+d,232,'センサ'));
+ $('o1').textContent=`光が集まる位置 ${b.toFixed(0)} mm、センサ上のぼけ ${bl.toFixed(1)} mm`}
+const blur=(a,N)=>{const F=25,q=F*S.a0/(S.a0-F),b=F*a/(a-F);return F/N*Math.abs(q-b)/b/.005};
+function blurs(){const X=a=>60+(a-300)/2700*595,Y=v=>205-Math.min(v,50)/50*175;let lo=0,hi=0;for(let a=300;a<=3000;a+=2)if(blur(a,S.N)<=2){lo=lo||a;hi=a}
+ const p=[];for(let a=300;a<=3000;a+=5)p.push(X(a).toFixed(1)+','+Y(blur(a,S.N)).toFixed(1));
+ fig('s2',235,(lo?`<rect x="${X(lo)}" y="25" width="${Math.max(2,X(hi)-X(lo))}" height="180" fill="var(--yel)" fill-opacity=".35"/>`:'')+[0,25,50].map(v=>L(60,Y(v),655,Y(v),'line',1)+T(52,Y(v)+5,v,'end')).join('')+[500,1000,2000,3000].map(a=>T(Math.min(X(a),640),228,a/1000+' m')).join('')+T(60,16,'ぼけ(px)','start')+`<polyline points="${p.join(' ')}" fill="none" stroke="var(--blue)" stroke-width="3"/>`+P(X(S.a1),Y(blur(S.a1,S.N)),7,'red'));
+ const v=blur(S.a1,S.N);$('o2').textContent=`${(S.a1/1000).toFixed(2)} m先のぼけは約${v.toFixed(v<10?1:0)} px。2 px以内に収まるのは${hi>=3000?`${(lo/1000).toFixed(2)} m以遠`:`${(lo/1000).toFixed(2)}〜${(hi/1000).toFixed(2)} m`}（黄色）`;
+ document.querySelectorAll('#fn button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===S.N))}
+function pin(){const Y=180,o0=50,sx=.19,sy=.5,pf=S.f*.15,ox=o0+S.Z*sx,h=S.X*sy,ih=h*pf/(S.Z*sx);
+ fig('s3',250,L(o0,Y,665,Y,'line',1,DA)+L(o0,Y,ox,Y-h,'blue',2)+L(o0+pf,Y-150,o0+pf,Y+14,'sub',1.5)+L(ox,Y,ox,Y-h,'red',6)+L(o0+pf,Y,o0+pf,Y-ih,'red',6)+P(o0,Y,6,'blue')+T(o0-10,Y+5,'光学中心','end')+T(o0+pf,24,'画像面')+T(clampT(ox),Y-h-12,'物体 X')+L(o0,205,o0+pf,205,'blue',2)+T(o0+pf+8,210,'f','start')+L(o0,232,ox,232,'ink',2)+T(Math.min(ox+8,655),237,'Z','start'));
+ $('o3').textContent=`写る大きさ x = f · X / Z = ${S.f} × ${S.X} / ${S.Z} = ${(S.f*S.X/S.Z).toFixed(1)} px`}
+function kk(){const q=.5,x0=30,y0=28,PX=u=>x0+u*q,PY=v=>y0+v*q,u=S.f*S.X/S.Z+S.cx,v=S.cy,m=[[S.f,0,S.cx],[0,S.f,S.cy],[0,0,1]];
+ fig('s4',282,`<rect x="${PX(0)}" y="${PY(0)}" width="${640*q}" height="${480*q}" fill="var(--soft)" stroke="var(--ink)"/>`+P(PX(0),PY(0),5,'ink')+T(PX(0),18,'原点 (0, 0)','start')+T(PX(640),18,'640 × 480 px','end')+L(PX(0),PY(v),PX(S.cx),PY(v),'blue',2,DA)+L(PX(S.cx),PY(0),PX(S.cx),PY(v),'blue',2,DA)+L(PX(S.cx),PY(v),PX(Math.min(u,640)),PY(v),'red',4)+P(PX(S.cx),PY(v),6,'blue')+T(PX(S.cx),PY(v)+22,'主点 (cx, cy)')+(u<=640?P(PX(u),PY(v),7,'red')+T(PX(u),PY(v)-12,'点'):'')
+ +T(420,138,'K =','start')+L(470,75,470,190,'ink',2)+L(680,75,680,190,'ink',2)+m.map((r,i)=>r.map((n,j)=>`<text x="${510+j*66}" y="${98+i*40}" text-anchor="middle" style="font-size:21px;font-weight:700;fill:var(--${n&&i<2?(j===2?'blue':'red'):'sub'})">${n}</text>`).join('')).join('')+T(575,225,'赤: 焦点距離　青: 主点','middle','sub'));
+ $('o4').textContent=`u = f · X/Z + cx = ${S.f} × ${S.X}/${S.Z} + ${S.cx} = ${u.toFixed(0)} px${u>640?'（画像の外）':''}`}
+function dis(){const X=340,Y=136,F=290,k=S.k,p=(x,y)=>{const q=1+k*(x*x+y*y);return[X+F*x*q,Y+F*y*q]};let o='';
+ const l=(a,b,c,d)=>{const q=[];for(let i=0;i<=24;i++)q.push(p(a+(c-a)*i/24,b+(d-b)*i/24).map(z=>z.toFixed(1)).join());o+=L(X+F*a,Y+F*b,X+F*c,Y+F*d,'sub',1,DA)+`<polyline points="${q.join(' ')}" fill="none" stroke="var(--blue)" stroke-width="2"/>`};
+ for(let i=-4;i<=4;i++)l(i*.16,-.42,i*.16,.42);for(let j=-3;j<=3;j++)l(-.64,j*.14,.64,j*.14);
+ for(const[a,b]of[[.16,0],[.48,0],[.64,-.42]]){const q=p(a,b);o+=L(X+F*a,Y+F*b,q[0],q[1],'red',4)+P(q[0],q[1],5,'red')}
+ fig('s5',274,o);
+ const e=r=>Math.abs(S.f*k*Math.pow(r/S.f,3)).toFixed(1);$('o5').textContent=Math.abs(k)<.005?'歪みなし。直線は直線に写る':`${k<0?'たる型':'糸巻き型'}。ずれは中心から100 pxで${e(100)} px、300 pxで${e(300)} px`}
+const sets=[[[0,0],[6,4],[-6,4],[6,-4],[-6,-4]],[[0,0],[-205,-155],[205,-155],[-205,155],[205,155]]];
+function cal(){const F=600,K=-.2,E=[];sets.forEach((cs,m)=>{let t=S.seed*7919,a=0,b=0,c=0,p=0,q=0;const R=()=>{t=(t*1664525+1013904223)>>>0;return t/4294967296},n=()=>.2*Math.sqrt(-2*Math.log(R()+1e-12))*Math.cos(6.2832*R()),A=[],pt=[];
+ for(const[cx,cy]of cs)for(let i=0;i<8;i++)for(let j=0;j<6;j++){const x=(cx-105+i*30)/F,y=(cy-75+j*30)/F,r=x*x+y*y,g=[];for(const v of[x,y]){const o=v*K*r*F+n(),u=v*r*F,w=u*r;a+=u*u;b+=u*w;c+=w*w;p+=u*o;q+=w*o;A.push([u,w,o]);g.push(v*F+o)}pt.push(g)}
+ const D=a*c-b*b,k1=(p*c-q*b)/D,k2=(a*q-b*p)/D,rm=Math.sqrt(A.reduce((z,[u,w,o])=>z+(o-k1*u-k2*w)**2,0)/A.length*2);
+ let o=`<defs><clipPath id="cl${m}"><rect x="-320" y="-240" width="640" height="480"/></clipPath></defs><g clip-path="url(#cl${m})">`+pt.map(g=>`<circle cx="${g[0].toFixed(1)}" cy="${g[1].toFixed(1)}" r="5" fill="var(--ray)"/>`).join('');
+ const l=(k1,k2,st)=>(a,b,c,d)=>{const z=[];for(let i=0;i<=40;i++){const x=(a+(c-a)*i/40)/F,y=(b+(d-b)*i/40)/F,r=x*x+y*y,g=F*(1+k1*r+k2*r*r);z.push((x*g).toFixed(1)+','+(y*g).toFixed(1))}o+=`<polyline fill="none" points="${z.join(' ')}" ${st}/>`};
+ for(const f of[l(k1,k2,'stroke="var(--blue)" stroke-width="5"'),l(K,0,'stroke="var(--red)" stroke-width="4" stroke-dasharray="12 9"')]){for(const x of[-320,-160,0,160,320])f(x,-240,x,240);for(const y of[-240,-120,0,120,240])f(-320,y,320,y)}
+ $('s'+(6+m)).innerHTML=o+'</g><rect x="-320" y="-240" width="640" height="480" fill="none" stroke="var(--ink)" stroke-width="3"/>';
+ const r=400/F,e=Math.abs(F*r**3*((k1-K)+k2*r*r));E.push(e);$('t'+(6+m)).textContent=`再投影誤差 ${rm.toFixed(2)} px`});
+ $('o6').textContent=`画像の隅での本当の誤差: 中央だけ ${E[0].toFixed(1)} px、四隅まで ${E[1]<.1?'0.1 px未満':E[1].toFixed(1)+' px'}`}
+// 歪んだ画素をそのままピンホールの式で戻すと、X = x'·Z になり実際の位置からずれる
+function why(){const f=600,Z=S.wz,x=S.wx/Z,xd=x*(1+S.k*x*x),est=(S.u?x:xd)*Z,err=est-S.wx,X=v=>60+v*1.05,yc=28,yt=205;
+ const hand=(v,o)=>L(X(v),yt-62,X(v),yt-46,o,5)+L(X(v)-20,yt-46,X(v)+20,yt-46,o,5)+L(X(v)-20,yt-46,X(v)-20,yt-20,o,5)+L(X(v)+20,yt-46,X(v)+20,yt-20,o,5);
+ fig('s8',258,`<path d="M${X(0)-22} ${yc-20}h44v28h-44z" fill="var(--soft)" stroke="var(--ink)"/>`+P(X(0),yc+8,6,'blue')+T(X(0)+32,yc,'カメラ','start')+L(X(0),yc+8,X(0),yt,'line',1.5,DA)+L(20,yt,690,yt,'ink',3)
+ +L(X(0),yc+8,X(S.wx),yt-8,'ray',2)+`<rect x="${X(S.wx)-13}" y="${yt-16}" width="26" height="16" fill="var(--ray)"/>`+T(X(S.wx),yt+22,'本当の位置','middle','ray')
+ +hand(est,Math.abs(err)<2?'green':'red')+T(X(est),yt-72,'ロボットが行く位置','middle',Math.abs(err)<2?'green':'red')
+ +(Math.abs(err)>=2?L(X(S.wx),yt+31,X(est),yt+31,'red',4)+T((X(S.wx)+X(est))/2,yt+48,`${Math.abs(err).toFixed(1)} mm`,'middle','red'):''));
+ const px=Math.abs(f*(xd-x));
+ $('o8').textContent=S.u?`歪みを戻してから計算したので、ずれは 0 mm（補正しないと ${Math.abs((xd-x)*Z).toFixed(1)} mm）`:`画像でのずれ ${px.toFixed(1)} px が、1 m先では ${Math.abs(err).toFixed(1)} mm のずれになる`;
+ document.querySelectorAll('#und button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.u===S.u))}
+function all(){const x=S.px/S.pz,y=S.py/S.pz,q=1+S.k*(x*x+y*y),u=S.f*x*q+S.cx,v=S.f*y*q+S.cy,n=z=>z.toFixed(3),out=u<0||u>640||v<0||v>480;
+ $('st').innerHTML=[['1. カメラ座標','カメラから見た位置 (mm)',`(${S.px}, ${S.py}, ${S.pz})`],['2. Zで割る','ピンホールモデル',`(${n(x)}, ${n(y)})`],['3. 歪みを加える',`k1 = ${S.k.toFixed(2)}、倍率 ${n(q)}`,`(${n(x*q)}, ${n(y*q)})`],['4. f を掛けて c を足す','内部パラメータ K'+(out?'（画像の外）':''),`(${u.toFixed(0)}, ${v.toFixed(0)}) px`]].map(a=>`<div><b>${a[0]}</b><small style="color:inherit">${a[1]}</small><strong>${a[2]}</strong></div>`).join('')}
+const DRAW={lens,blur:blurs,pinhole:pin,k:kk,dist:dis,calib:cal,why,all};
+function draw(){const c=cur();for(const[id,k,u,st]of inp){$(id).value=S[k];$(id+'-v').textContent=(st<1?S[k].toFixed(2):S[k])+(u?' '+u:'')}
+ for(const[s]of STEPS)$(s).classList.toggle('on',s===c);
+ $('nav').innerHTML=embed?'':STEPS.map(([s,t])=>`<a href="#${s}"${s===c?' aria-current="page"':''}>${t}</a>`).join('');$('nav').hidden=embed;if(embed)$('nav').style.display='none';
+ DRAW[c]()}
+for(const[id,k]of inp)$(id).addEventListener('input',e=>{S[k]=+e.target.value;draw()});
+const on=(i,f)=>$(i).addEventListener('click',()=>{f();draw()});
+on('focus',()=>S.d=Math.min(200,Math.round(80*S.a/(S.a-80))));on('pa',()=>{S.X=100;S.Z=1000});on('pb',()=>{S.X=200;S.Z=2000});on('again',()=>S.seed++);
+$('fn').addEventListener('click',e=>{if(e.target.dataset.n){S.N=+e.target.dataset.n;draw()}});
+$('und').addEventListener('click',e=>{if(e.target.dataset.u){S.u=+e.target.dataset.u;draw()}});
+addEventListener('hashchange',draw);draw();
+}
+</script>
+</body>
+</html>
