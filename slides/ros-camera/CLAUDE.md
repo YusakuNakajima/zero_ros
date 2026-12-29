@@ -40,7 +40,7 @@ ROS 1版とROS 2版の違いは、タイトルと、「ROSでの校正と歪み�
 
 ### ROSパッケージ選択
 - **libuvc-camera**: 現在推奨、開発継続中、nodelet対応
-- **usb-cam**: 開発修了、過去のプロジェクト用
+- **usb-cam**: ROS 2で保守中（ROS 1版もある）。aptで入る。V4L2ベース
 - **uvc-camera**: サポート終了、新規開発非推奨
 - **RealSense ROS**: Intel RealSense専用の統合パッケージ
 

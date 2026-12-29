@@ -161,11 +161,13 @@
                 <section>
                     <h2>usb-cam</h2>
                     <ul>
-                        <li>開発修了</li>
-                        <li>古いROSディストリビューションで使用</li>
-                        <li>シンプルな実装</li>
-                        <li>メンテナンス停止</li>
+                        <li>ROS 2で今も保守されている（ROS 1版もある）</li>
+                        <li>aptで入り、すぐ試せる</li>
+                        <li>V4L2を使うので、UVC以外のカメラも扱える</li>
+                        <li>解像度や画素形式はパラメータで指定</li>
                     </ul>
+                    <pre><code class="language-bash">sudo apt install ros-noetic-usb-cam
+rosrun usb_cam usb_cam_node</code></pre>
                 </section>
 
                 <section>
