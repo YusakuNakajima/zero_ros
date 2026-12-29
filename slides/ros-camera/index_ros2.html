@@ -218,19 +218,34 @@
             <section>
                 <section>
                     <h2 class="msg">カメラの内部パラメータ</h2>
-                    <svg viewBox="0 0 960 250" style="width: 100%;" role="img" aria-label="この章の流れ">
-                        <defs><marker id="i-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#cbd5e1"/></marker></defs>
-                        <g text-anchor="middle" fill="#f2f4f6" font-size="17">
-                            <g stroke-width="2"><rect x="10" y="50" width="200" height="130" rx="10" fill="#1e3a5f" stroke="#7dd3fc"/><rect x="257" y="50" width="200" height="130" rx="10" fill="#3b2f1e" stroke="#fbbf24"/><rect x="504" y="50" width="200" height="130" rx="10" fill="#3b1e2a" stroke="#ff8d66"/><rect x="751" y="50" width="200" height="130" rx="10" fill="#1e3f2a" stroke="#4ade80"/></g>
-                            <g stroke="#cbd5e1" stroke-width="3" marker-end="url(#i-a)"><path d="M212 115h42" marker-end="url(#i-a)"/><path d="M459 115h42" marker-end="url(#i-a)"/><path d="M706 115h42" marker-end="url(#i-a)"/></g>
-                            <g font-size="24" font-weight="bold"><text x="110" y="95">仕組み</text><text x="357" y="95">モデル</text><text x="604" y="95">歪み</text><text x="851" y="95">校正</text></g>
-                            <text x="110" y="130">光が像になる</text><text x="110" y="157">ぼけと絞り</text>
-                            <text x="357" y="130">ピンホール</text><text x="357" y="157">f と c</text>
-                            <text x="604" y="130">レンズによる</text><text x="604" y="157">位置のずれ</text>
-                            <text x="851" y="130">値を推定して</text><text x="851" y="157">歪みを取る</text>
-                        </g>
+                    <svg viewBox="0 0 960 440" style="width: 100%;" role="img" aria-label="カメラの断面図と撮れた画像。焦点距離f、画像の中心cx cy、歪みkの3つを求める">
+                        <defs><marker id="i-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff8d66"/></marker><marker id="i-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#cbd5e1"/></marker></defs>
+                        <rect x="270" y="2" width="420" height="46" rx="23" fill="#ff8d66"/><text x="480" y="34" text-anchor="middle" font-size="26" font-weight="bold" fill="#191919">この3つを求めます！</text>
+                        <!-- カメラの断面 -->
+                        <path d="M300 105h40l14-20h70l14 20h112a14 14 0 0 1 14 14v172a14 14 0 0 1-14 14H300a14 14 0 0 1-14-14V119a14 14 0 0 1 14-14z" fill="#334155" stroke="#94a3b8" stroke-width="3"/>
+                        <path d="M302 121h230v168H302z" fill="#0f1720"/>
+                        <path d="M232 135h70v140h-70z" fill="#475569" stroke="#94a3b8" stroke-width="3"/><path d="M232 148h72v114h-72z" fill="#0f1720"/>
+                        <path d="M30 205h560" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="8 6"/>
+                        <g transform="translate(95 205) scale(1.25)"><path d="M-25-40h50v80h-50z" fill="#fbbf24"/><path d="M25-22q26 0 26 22t-26 22" fill="none" stroke="#fbbf24" stroke-width="9"/></g>
+                        <g stroke="#fde047" stroke-width="2.5"><path d="M95 155L502 275.5"/><path d="M95 255L502 134.5"/></g>
+                        <ellipse cx="264" cy="205" rx="15" ry="55" fill="#7dd3fc" fill-opacity=".55" stroke="#bae6fd" stroke-width="2"/>
+                        <rect x="502" y="128" width="13" height="154" fill="#4ade80"/>
+                        <g font-size="18" fill="#f2f4f6" text-anchor="middle"><text x="95" y="290">写す物</text><text x="250" y="122">レンズ</text><text x="520" y="93">センサ</text></g>
+                        <!-- f -->
+                        <g stroke="#ff8d66"><path d="M264 285v60M508 285v60" stroke-width="2" stroke-dasharray="4 4"/><path d="M268 335h236" stroke-width="5" marker-start="url(#i-r)" marker-end="url(#i-r)"/></g>
+                        <text x="386" y="374" text-anchor="middle" font-size="25" font-weight="bold" fill="#ff8d66">① 焦点距離 f</text><text x="386" y="402" text-anchor="middle" font-size="17" fill="#f2f4f6">どれだけ大きく写るか</text>
+                        <!-- 画像 -->
+                        <path d="M573 205h38" stroke="#cbd5e1" stroke-width="5" marker-end="url(#i-g)"/>
+                        <rect x="620" y="95" width="310" height="220" rx="4" fill="#0f1720" stroke="#f2f4f6" stroke-width="3"/>
+                        <g fill="none" stroke="#7dd3fc" stroke-width="2"><polyline points="661,125 658,133 656,142 654,152 652,162 651,172 650,183 649,194 649,205 649,216 650,227 651,238 652,248 654,258 656,268 658,277 661,285"/><polyline points="661,125 670,121 682,118 695,115 709,113 725,111 741,109 758,109 775,108 792,109 809,109 825,111 841,113 855,115 868,118 880,121 889,125"/><polyline points="709,113 708,122 706,133 705,144 704,156 704,168 703,180 703,192 703,205 703,218 703,230 704,242 704,254 705,266 706,277 708,288 709,297"/><polyline points="652,162 662,160 675,158 689,157 704,156 721,155 739,154 757,154 775,154 793,154 811,154 829,155 846,156 861,157 875,158 888,160 898,162"/><polyline points="775,108 775,119 775,130 775,141 775,154 775,166 775,179 775,192 775,205 775,218 775,231 775,244 775,256 775,269 775,280 775,291 775,302"/><polyline points="649,205 660,205 673,205 687,205 703,205 720,205 738,205 756,205 775,205 794,205 812,205 830,205 847,205 863,205 877,205 890,205 901,205"/><polyline points="841,113 842,122 844,133 845,144 846,156 846,168 847,180 847,192 847,205 847,218 847,230 846,242 846,254 845,266 844,277 842,288 841,297"/><polyline points="652,248 662,250 675,252 689,253 704,254 721,255 739,256 757,256 775,256 793,256 811,256 829,255 846,254 861,253 875,252 888,250 898,248"/><polyline points="889,125 892,133 894,142 896,152 898,162 899,172 900,183 901,194 901,205 901,216 900,227 899,238 898,248 896,258 894,268 892,277 889,285"/><polyline points="661,285 670,289 682,292 695,295 709,297 725,299 741,301 758,301 775,302 792,301 809,301 825,299 841,297 855,295 868,292 880,289 889,285"/></g>
+                        <g opacity=".5"><g transform="translate(775 205) scale(1.35)"><path d="M-25-40h50v80h-50z" fill="#fbbf24"/><path d="M25-22q26 0 26 22t-26 22" fill="none" stroke="#fbbf24" stroke-width="9"/></g></g>
+                        <text x="775" y="84" text-anchor="middle" font-size="18" fill="#f2f4f6">撮れた画像</text>
+                        <path d="M757 205h36M775 187v36" stroke="#ff8d66" stroke-width="5"/><path d="M768 214L715 335" stroke="#ff8d66" stroke-width="2.5"/>
+                        <text x="695" y="360" text-anchor="middle" font-size="25" font-weight="bold" fill="#ff8d66">② 中心 (cx, cy)</text><text x="695" y="388" text-anchor="middle" font-size="17" fill="#f2f4f6">光軸が当たる画素</text>
+                        <path d="M897 285L880 335" stroke="#ff8d66" stroke-width="2.5"/>
+                        <text x="876" y="360" text-anchor="middle" font-size="25" font-weight="bold" fill="#ff8d66">③ 歪み k</text><text x="876" y="388" text-anchor="middle" font-size="17" fill="#f2f4f6">線の曲がり具合</text>
                     </svg>
-                    <p class="note">ゴール: 画素の位置を実際の位置に直すために、なぜ校正と歪み補正が必要かを説明できる</p>
+                    <p class="note">カメラ自身の数。これが分かると、画素の位置から物の方向を計算できる</p>
                 </section>
 
                 <section>
@@ -310,17 +325,34 @@
             <section>
                 <section>
                     <h2 class="msg">カメラの外部パラメータ</h2>
-                    <svg viewBox="0 0 960 250" style="width: 100%;" role="img" aria-label="ベースから手先、カメラ、部品までのつながり">
-                        <defs><marker id="e-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#cbd5e1"/></marker><marker id="e-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ff8d66"/></marker></defs>
-                        <g text-anchor="middle" fill="#f2f4f6" font-size="22" font-weight="bold">
-                            <g stroke-width="2"><rect x="10" y="80" width="130" height="70" rx="10" fill="#334155" stroke="#cbd5e1"/><rect x="280" y="80" width="130" height="70" rx="10" fill="#334155" stroke="#cbd5e1"/><rect x="550" y="80" width="130" height="70" rx="10" fill="#1e3a5f" stroke="#7dd3fc"/><rect x="820" y="80" width="130" height="70" rx="10" fill="#3b2f1e" stroke="#fbbf24"/></g>
-                            <text x="75" y="123">ベース</text><text x="345" y="123">手先</text><text x="615" y="123">カメラ</text><text x="885" y="123">部品</text>
-                            <path d="M144 115h130" stroke="#cbd5e1" stroke-width="4" marker-end="url(#e-a)"/><path d="M414 115h130" stroke="#ff8d66" stroke-width="6" marker-end="url(#e-r)"/><path d="M684 115h130" stroke="#cbd5e1" stroke-width="4" marker-end="url(#e-a)"/>
-                            <g font-size="18" font-weight="normal"><text x="209" y="180">順運動学で分かる</text><text x="749" y="180">画像と距離で分かる</text></g>
-                            <text x="479" y="60" fill="#ff8d66">外部パラメータ</text><text x="479" y="180" fill="#ff8d66" font-size="18">ここを求める</text>
-                        </g>
+                    <svg viewBox="0 0 960 450" style="width: 100%;" role="img" aria-label="手先にカメラを付けたロボットアーム。手先から見たカメラの位置と向きを求める">
+                        <defs><marker id="e-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.4" markerHeight="3.4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ff8d66"/></marker><marker id="e-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#cbd5e1"/></marker><marker id="e-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7dd3fc"/></marker></defs>
+                        <!-- 作業台と視野 -->
+                        <path d="M622 238L540 410H770z" fill="#7dd3fc" fill-opacity=".14"/>
+                        <rect x="20" y="410" width="920" height="12" rx="3" fill="#7c5434"/>
+                        <!-- ロボットアーム -->
+                        <path d="M75 410v-22h130v22z" fill="#64748b"/><path d="M98 388v-58h84v58z" fill="#94a3b8"/>
+                        <g fill="none" stroke-linecap="round"><path d="M140 318L225 135" stroke="#64748b" stroke-width="46"/><path d="M140 318L225 135" stroke="#cbd5e1" stroke-width="36"/><path d="M225 135L440 105" stroke="#64748b" stroke-width="40"/><path d="M225 135L440 105" stroke="#cbd5e1" stroke-width="30"/></g>
+                        <g fill="#3b82c4" stroke="#1e3a5f" stroke-width="4"><circle cx="140" cy="318" r="27"/><circle cx="225" cy="135" r="25"/><circle cx="440" cy="105" r="22"/></g>
+                        <path d="M424 122h32v40h-32z" fill="#94a3b8"/><path d="M405 162h70v18h-70z" fill="#64748b"/>
+                        <!-- ハンド -->
+                        <path d="M410 180h60v26h-60z" fill="#475569"/><path d="M410 206h14v52h-14zM456 206h14v52h-14z" fill="#94a3b8"/>
+                        <!-- カメラと取り付け板 -->
+                        <path d="M475 164h110v14h-110z" fill="#475569"/>
+                        <rect x="578" y="150" width="88" height="62" rx="9" fill="#1e3a5f" stroke="#7dd3fc" stroke-width="3"/><path d="M604 212h36v22h-36z" fill="#334155" stroke="#7dd3fc" stroke-width="3"/><ellipse cx="622" cy="235" rx="17" ry="5" fill="#bae6fd"/>
+                        <g transform="translate(660 378) scale(0.78)"><path d="M-25-40h50v80h-50z" fill="#fbbf24"/><path d="M25-22q26 0 26 22t-26 22" fill="none" stroke="#fbbf24" stroke-width="9"/></g>
+                        <!-- 分かっているもの -->
+                        <path d="M165 385C300 375 385 330 425 268" fill="none" stroke="#cbd5e1" stroke-width="3.5" stroke-dasharray="9 7" marker-end="url(#e-g)"/>
+                        <path d="M626 246L652 336" stroke="#7dd3fc" stroke-width="3.5" stroke-dasharray="9 7" marker-end="url(#e-b)"/>
+                        <!-- 求めるもの -->
+                        <path d="M440 171L612 181" stroke="#191919" stroke-width="15"/><path d="M440 171L614 181" stroke="#ff8d66" stroke-width="9" marker-end="url(#e-r)"/><circle cx="440" cy="171" r="9" fill="#ff8d66"/>
+                        <path d="M545 88L530 164" stroke="#ff8d66" stroke-width="3"/>
+                        <rect x="510" y="6" width="430" height="84" rx="14" fill="#ff8d66"/>
+                        <text x="725" y="42" text-anchor="middle" font-size="28" font-weight="bold" fill="#191919">これを求めます！</text><text x="725" y="72" text-anchor="middle" font-size="19" fill="#191919">手先から見た、カメラの位置と向き</text>
+                        <g font-size="20" font-weight="bold" fill="#f2f4f6"><text x="140" y="443" text-anchor="middle">ベース</text><text x="395" y="200" text-anchor="end">手先</text><text x="680" y="188">カメラ</text><text x="712" y="392">部品</text></g>
+                        <g font-size="18"><text x="235" y="300" fill="#cbd5e1">関節の角度から</text><text x="235" y="324" fill="#cbd5e1">計算できる</text><text x="775" y="290" fill="#7dd3fc">画像と距離から</text><text x="775" y="314" fill="#7dd3fc">計算できる</text></g>
                     </svg>
-                    <p class="note">カメラの位置と向きが分かると、カメラで見た物へ手を動かせる</p>
+                    <p class="note">これが分かると、ベースから部品までがつながり、カメラで見た物へ手を動かせる</p>
                 </section>
 
                 <section>
