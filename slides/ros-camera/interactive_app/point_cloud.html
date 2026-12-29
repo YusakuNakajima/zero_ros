@@ -28,6 +28,7 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--blue)}
 button{font:inherit;font-size:15px;min-height:34px;padding:3px 14px;border:1px solid var(--sub);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
 button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .r{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0}.r span{align-self:center;font-size:14px;color:var(--sub)}
+.ck{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;cursor:pointer;margin-left:8px}.ck input{width:22px;height:22px;margin:0;accent-color:var(--blue)}
 [hidden]{display:none!important}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 </style>
@@ -42,12 +43,12 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 </main>
 <script>
 {
-const S={u:44,v:40,leaf:10,far:1300,out:0,sd:1,th:8,tol:15,ang:35,hide:0};
+const S={u:44,v:40,leaf:10,far:1300,out:0,del:0,sd:1,th:8,tol:15,ang:35,hide:0};
 const PL={n:0,cur:null,best:null};
 const STEPS=[
  {id:'make',t:'距離画像から点群',nar:1,draw:dMake,rng:[['u','画素の位置 u',0,95,1,''],['v','画素の位置 v',0,71,1,'']]},
  {id:'voxel',t:'点を減らす',draw:dVoxel,rng:[['leaf','マス（ボクセル）の大きさ',2,50,2,'mm']]},
- {id:'clean',t:'範囲と外れ値',one:1,draw:dClean,btn:[{t:'外れ値の除去'},{k:'out',v:0,t:'なし'},{k:'out',v:1,t:'あり'}],rng:[['far','カメラから使う距離の上限',600,1300,20,'mm'],['sd','外れ値の厳しさ（小さいほど多く消す）',0,3,.5,'σ']]},
+ {id:'clean',t:'範囲と外れ値',one:1,draw:dClean,btn:[{t:'外れ値を探す'},{k:'out',v:0,t:'なし'},{k:'out',v:1,t:'あり'},{c:'del',t:'外れ値を実際に消す'}],rng:[['far','カメラから使う距離の上限',600,1300,20,'mm'],['sd','外れ値の厳しさ（小さいほど多く消す）',0,3,.5,'σ']]},
  {id:'plane',t:'机を消す',one:1,draw:dPlane,btn:[{f:'one',t:'1回試す'},{f:'many',t:'50回試す'},{f:'reset',t:'最初から'},{k:'hide',v:0,t:'机を表示'},{k:'hide',v:1,t:'机を消す'}],rng:[['th','机とみなす距離',1,40,1,'mm']]},
  {id:'cluster',t:'物ごとに分ける',one:1,draw:dCluster,rng:[['tol','同じ物とみなす点の間隔',5,60,1,'mm']]},
  {id:'icp',t:'形を重ねる（ICP）',one:1,draw:dIcp,btn:[{f:'i1',t:'1回重ねる'},{f:'in',t:'合うまで重ねる'},{f:'i0',t:'最初から'}],rng:[['ang','最初の向きのずれ',0,180,5,'°']]}];
@@ -59,16 +60,18 @@ const qs=new URLSearchParams(location.search).get('step'),embed=STEPS.some(t=>t.
 const cur=()=>embed?qs:(STEPS.some(t=>t.id===location.hash.slice(1))?location.hash.slice(1):STEPS[0].id);
 let shown='';
 function build(st){shown=st.id;
- $('r').innerHTML=(st.btn||[]).map(b=>b.k?`<button data-k="${b.k}" data-v="${b.v}">${b.t}</button>`:b.f?`<button data-f="${b.f}">${b.t}</button>`:`<span>${b.t}</span>`).join('');
+ $('r').innerHTML=(st.btn||[]).map(b=>b.c?`<label class="ck"><input type="checkbox" data-c="${b.c}">${b.t}</label>`:b.k?`<button data-k="${b.k}" data-v="${b.v}">${b.t}</button>`:b.f?`<button data-f="${b.f}">${b.t}</button>`:`<span>${b.t}</span>`).join('');
  $('c').innerHTML=(st.rng||[]).map(([k,l,a,b,s])=>`<div><label for="i-${k}"><span>${l}</span><b id="v-${k}"></b></label><input type="range" id="i-${k}" data-k="${k}" min="${a}" max="${b}" step="${s}"></div>`).join('');
  $('view').classList.toggle('one',!!st.one);$('b').parentElement.hidden=!!st.one;$('view').classList.toggle('nar',!!st.nar)}
 function draw(){const st=STEPS.find(s=>s.id===cur());if(shown!==st.id)build(st);
  $('nav').hidden=embed;if(!embed)$('nav').innerHTML=STEPS.map(s=>`<a href="#${s.id}"${s===st?' aria-current="page"':''}>${s.t}</a>`).join('');
  for(const[k,,,,,u]of st.rng||[]){$('i-'+k).value=S[k];$('v-'+k).textContent=S[k]+(u?' '+u:'')}
  for(const e of document.querySelectorAll('[data-v]'))e.setAttribute('aria-pressed',String(S[e.dataset.k])===e.dataset.v);
+ for(const e of document.querySelectorAll('[data-c]'))e.checked=!!S[e.dataset.c];
  st.draw()}
 $('c').addEventListener('input',e=>{S[e.target.dataset.k]=+e.target.value;draw()});
-$('r').addEventListener('click',e=>{const d=e.target.dataset;if(d.k)S[d.k]=isNaN(d.v)?d.v:+d.v;else if(d.f)ACT[d.f]();else return;draw()});
+$('r').addEventListener('change',e=>{const k=e.target.dataset.c;if(k){S[k]=e.target.checked?1:0;if(k==='del'&&S.del)S.out=1;draw()}});
+$('r').addEventListener('click',e=>{const d=e.target.dataset;if(d.k){S[d.k]=isNaN(d.v)?d.v:+d.v;if(!S.out)S.del=0}else if(d.f)ACT[d.f]();else return;draw()});
 const cap=(a,b,o)=>{$('pa').textContent=a;$('pb').textContent=b||'';$('o').textContent=o};
 function drag(id,f){let on=0,x,y;const c=$(id);c.addEventListener('pointerdown',e=>{on=1;x=e.clientX;y=e.clientY;c.setPointerCapture(e.pointerId);f(e,0,0,c)});c.addEventListener('pointermove',e=>{if(on){f(e,e.clientX-x,e.clientY-y,c);x=e.clientX;y=e.clientY}});for(const n of['pointerup','pointercancel'])c.addEventListener(n,()=>on=0)}
 addEventListener('hashchange',draw);
@@ -102,7 +105,7 @@ function dVoxel(){const a=V3('a',960,640,1.45,20),b=V3('b',960,640,1.45,20),L=vo
 let KN=null;
 function knn(L){const n=L.length,o=new Float32Array(n);for(let i=0;i<n;i++){const b=[];for(let j=0;j<n;j++){if(i===j)continue;const a=L[i].p,c=L[j].p,d=(a[0]-c[0])**2+(a[1]-c[1])**2+(a[2]-c[2])**2;if(b.length<8||d<b[7]){let q=b.length;while(q&&b[q-1]>d)q--;b.splice(q,0,d);if(b.length>8)b.pop()}}o[i]=b.reduce((s,v)=>s+Math.sqrt(v),0)/8}return o}
 function dClean(){const L=R0.filter(o=>o.z<=S.far);let bad=new Set;if(S.out&&L.length>9){if(!KN||KN.f!==S.far)KN={f:S.far,d:knn(L)};const d=KN.d,m=d.reduce((a,b)=>a+b,0)/d.length,s=Math.sqrt(d.reduce((a,b)=>a+(b-m)**2,0)/d.length);L.forEach((o,i)=>{if(d[i]>m+S.sd*s)bad.add(o)})}
- V3('a',1440,450,.8,20).pts(R0.filter(o=>o.z<=S.far).map(o=>bad.has(o)?{p:o.p,c:[255,60,90],r:4.5}:o),2.6);cap('ドラッグで回す。赤は外れ値と判定した点','',`全体 ${R0.length} 点 → 距離で絞って ${L.length} 点${S.out?` → 外れ値 ${bad.size} 点を消して ${L.length-bad.size} 点`:''}`)}
+ V3('a',1440,450,.8,20).pts(L.filter(o=>!S.del||!bad.has(o)).map(o=>bad.has(o)?{p:o.p,c:[255,60,90],r:4.5}:o),2.6);cap(S.del?'ドラッグで回す。外れ値を消した点群':S.out?'ドラッグで回す。赤は外れ値と判定した点':'ドラッグで回す','',`全体 ${R0.length} 点 → 距離で絞って ${L.length} 点${S.out?S.del?` → 外れ値 ${bad.size} 点を消して ${L.length-bad.size} 点`:`。外れ値は ${bad.size} 点`:''}`)}
 // 以降は、絞って間引いた点群を使う
 const VX=voxel(NEAR.filter((o,i)=>{const u=R0.indexOf(o);return Math.abs(Z[u]-Zt(u))<12}),7);
 function Zt(i){const u=i%W,v=i/W|0;return ray([0,1,2].map(k=>(u-CX)/F*EX[k]+(v-CY)/F*EY[k]+EZ[k]))[0]}
