@@ -8,7 +8,17 @@
 - fake_jointとGazeboの違いを理解したい方
 - ロボットシミュレーションの基礎を学びたいエンジニア
 
-## スライド構成
+## スライド構成（ROS 2版: index_ros2.html）
+
+Mock Components を本編、Gazebo は「物理が必要になったら」の発展として短く扱う。Gazebo の詳細は増やさず、実ファイル（`ros2_ws/`）へのリンクで補う。
+
+1. **導入**：ゴール、前章との違い、シミュレータの種類、Mock vs Gazebo 比較アプリ
+2. **本編：Mock Components**：概要 → launch / controller 設定 / xacro → ビルドと実行 → 起動しない時・表示されない時 → 結果の確認
+3. **本編：ros2_control の仕組み**：概要図、全体像、launch と構成図の対応
+4. **デバッグ用コマンド**
+5. **発展：物理が必要になったら**（縦8枚）：ツールの選び方（Mock / Gazebo / MuJoCo / Isaac Sim）、Gazebo の概要、Mock との差分3か所、実行、動かない時、ブリッジと時刻、障害物と Planning Scene、制御方式の違い
+
+## スライド構成（ROS 1版: index_ros1.html）
 
 1. **タイトル・導入**
    - ゼロからのROS入門 - ROSにおけるシミュレータ
