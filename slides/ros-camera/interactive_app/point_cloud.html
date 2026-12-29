@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ポイントクラウド処理の基本</title>
+<!--
+  camera_model.html と同じ使い方。?step=名前 で1つだけ表示し（スライドの iframe 用）、
+  step なしで開くと章のタブで行き来できる。点群はこの中で計算した作り物の場面。
+  make / voxel / clean / plane / cluster / icp
+-->
+<style>
+:root{color-scheme:dark;--bg:#191919;--ink:#f2f4f6;--sub:#b4bec8;--line:#3d4853;--soft:#262d35;--blue:#6fb2f2;--red:#ff8d66;--yel:#ffd84a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif}
+main{max-width:1000px;margin:auto;padding:4px 14px}
+nav{display:flex;flex-wrap:wrap;gap:4px;max-width:1000px;margin:auto;padding:10px 14px 0}
+nav a{color:var(--ink);text-decoration:none;padding:6px 12px;border:1px solid var(--line);border-radius:6px;font-size:14px}
+nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
+.v{display:grid;grid-template-columns:1fr 1fr;gap:14px}.v.one{grid-template-columns:1fr}.v.nar{max-width:880px;margin:auto}
+.v p{margin:0;font-size:15px;font-weight:700}
+canvas{display:block;width:100%;height:auto;background:#101418;border-radius:4px;touch-action:none}
+canvas.drag{cursor:grab}canvas.pick{cursor:crosshair}
+.o{background:var(--yel);color:#101418;font-weight:700;font-size:18px;line-height:1.45;padding:6px 14px;margin:7px 0 5px;border-radius:4px}
+.c{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:2px 24px;font-size:15px}
+.c label{display:flex;justify-content:space-between;gap:8px}
+input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--blue)}
+button{font:inherit;font-size:15px;min-height:34px;padding:3px 14px;border:1px solid var(--sub);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.r{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0}.r span{align-self:center;font-size:14px;color:var(--sub)}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+</style>
+</head>
+<body>
+<nav id="nav" aria-label="ステップ"></nav>
+<main>
+<div class="v" id="view"><div><p id="pa"></p><canvas id="a" role="img" aria-label="点群または距離画像"></canvas></div><div><p id="pb"></p><canvas id="b" role="img" aria-label="点群"></canvas></div></div>
+<div class="o" id="o" aria-live="polite"></div>
+<div class="r" id="r"></div>
+<div class="c" id="c"></div>
+</main>
+<script>
+{
+const S={u:44,v:40,leaf:10,far:1300,out:0,sd:1,th:8,tol:15,ang:35,hide:0};
+const PL={n:0,cur:null,best:null};
+const STEPS=[
+ {id:'make',t:'距離画像から点群',nar:1,draw:dMake,rng:[['u','画素の位置 u',0,95,1,''],['v','画素の位置 v',0,71,1,'']]},
+ {id:'voxel',t:'点を減らす',draw:dVoxel,rng:[['leaf','マス（ボクセル）の大きさ',2,50,2,'mm']]},
+ {id:'clean',t:'範囲と外れ値',one:1,draw:dClean,btn:[{t:'外れ値の除去'},{k:'out',v:0,t:'なし'},{k:'out',v:1,t:'あり'}],rng:[['far','カメラから使う距離の上限',600,1300,20,'mm'],['sd','外れ値の厳しさ（小さいほど多く消す）',0,3,.5,'σ']]},
+ {id:'plane',t:'机を消す',one:1,draw:dPlane,btn:[{f:'one',t:'1回試す'},{f:'many',t:'50回試す'},{f:'reset',t:'最初から'},{k:'hide',v:0,t:'机を表示'},{k:'hide',v:1,t:'机を消す'}],rng:[['th','机とみなす距離',1,40,1,'mm']]},
+ {id:'cluster',t:'物ごとに分ける',one:1,draw:dCluster,rng:[['tol','同じ物とみなす点の間隔',5,60,1,'mm']]},
+ {id:'icp',t:'形を重ねる（ICP）',one:1,draw:dIcp,btn:[{f:'i1',t:'1回重ねる'},{f:'in',t:'合うまで重ねる'},{f:'i0',t:'最初から'}],rng:[['ang','最初の向きのずれ',0,180,5,'°']]}];
+const ACT={one(){ransac(1)},many(){ransac(50);PL.cur=PL.best},reset(){PL.n=0;PL.cur=PL.best=null;S.hide=0},i1(){icp(1)},in(){icp(60)},i0(){istart()}};
+const $=i=>document.getElementById(i),n0=v=>String(Math.round(v)+0);
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const gauss=r=>Math.sqrt(-2*Math.log(r()+1e-9))*Math.cos(2*Math.PI*r());
+const qs=new URLSearchParams(location.search).get('step'),embed=STEPS.some(t=>t.id===qs);
+const cur=()=>embed?qs:(STEPS.some(t=>t.id===location.hash.slice(1))?location.hash.slice(1):STEPS[0].id);
+let shown='';
+function build(st){shown=st.id;
+ $('r').innerHTML=(st.btn||[]).map(b=>b.k?`<button data-k="${b.k}" data-v="${b.v}">${b.t}</button>`:b.f?`<button data-f="${b.f}">${b.t}</button>`:`<span>${b.t}</span>`).join('');
+ $('c').innerHTML=(st.rng||[]).map(([k,l,a,b,s])=>`<div><label for="i-${k}"><span>${l}</span><b id="v-${k}"></b></label><input type="range" id="i-${k}" data-k="${k}" min="${a}" max="${b}" step="${s}"></div>`).join('');
+ $('view').classList.toggle('one',!!st.one);$('b').parentElement.hidden=!!st.one;$('view').classList.toggle('nar',!!st.nar)}
+function draw(){const st=STEPS.find(s=>s.id===cur());if(shown!==st.id)build(st);
+ $('nav').hidden=embed;if(!embed)$('nav').innerHTML=STEPS.map(s=>`<a href="#${s.id}"${s===st?' aria-current="page"':''}>${s.t}</a>`).join('');
+ for(const[k,,,,,u]of st.rng||[]){$('i-'+k).value=S[k];$('v-'+k).textContent=S[k]+(u?' '+u:'')}
+ for(const e of document.querySelectorAll('[data-v]'))e.setAttribute('aria-pressed',String(S[e.dataset.k])===e.dataset.v);
+ st.draw()}
+$('c').addEventListener('input',e=>{S[e.target.dataset.k]=+e.target.value;draw()});
+$('r').addEventListener('click',e=>{const d=e.target.dataset;if(d.k)S[d.k]=isNaN(d.v)?d.v:+d.v;else if(d.f)ACT[d.f]();else return;draw()});
+const cap=(a,b,o)=>{$('pa').textContent=a;$('pb').textContent=b||'';$('o').textContent=o};
+function drag(id,f){let on=0,x,y;const c=$(id);c.addEventListener('pointerdown',e=>{on=1;x=e.clientX;y=e.clientY;c.setPointerCapture(e.pointerId);f(e,0,0,c)});c.addEventListener('pointermove',e=>{if(on){f(e,e.clientX-x,e.clientY-y,c);x=e.clientX;y=e.clientY}});for(const n of['pointerup','pointercancel'])c.addEventListener(n,()=>on=0)}
+addEventListener('hashchange',draw);
+
+// 場面: 机（z=0、単位 mm）、箱、円柱のカップ、ボール、奥の床。カメラは手前の上から見下ろす
+const W=96,H=72,F=88,CX=47.5,CY=35.5,CAM=[0,-430,470],TILT=46*Math.PI/180,st=Math.sin(TILT),ct=Math.cos(TILT);
+const EX=[1,0,0],EY=[0,-st,-ct],EZ=[0,ct,-st],BOX=[-150,-50,0,-55,35,75],CYL=[25,-10,36,90],BALL=[104,-28,32,32];
+const TAB=[-260,-210,260,190];
+function ray(d){let t=1e9,c=null;const o=CAM,hit=(s,k)=>{if(s>1&&s<t){t=s;c=k}},at=s=>o.map((v,i)=>v+s*d[i]);
+ let s=-o[2]/d[2],p=at(s);if(s>0&&p[0]>TAB[0]&&p[0]<TAB[2]&&p[1]>TAB[1]&&p[1]<TAB[3])hit(s,[150,156,163]);
+ s=(-430-o[2])/d[2];if(s>0)hit(s,[104,84,66]);
+ let a=-1e9,b=1e9;for(let i=0;i<3;i++){let x=(BOX[i]-o[i])/d[i],y=(BOX[i+3]-o[i])/d[i];if(x>y)[x,y]=[y,x];a=Math.max(a,x);b=Math.min(b,y)}if(a<b)hit(a,[76,130,216]);
+ {const[x,y,r,h]=CYL,ox=o[0]-x,oy=o[1]-y,A=d[0]*d[0]+d[1]*d[1],B=ox*d[0]+oy*d[1],D=B*B-A*(ox*ox+oy*oy-r*r);if(D>0){const s=(-B-Math.sqrt(D))/A,z=o[2]+s*d[2];if(z>0&&z<h)hit(s,[255,200,58])}const s=(h-o[2])/d[2],p=at(s);if(Math.hypot(p[0]-x,p[1]-y)<r)hit(s,[255,220,122])}
+ {const[x,y,z,r]=BALL,v=[o[0]-x,o[1]-y,o[2]-z],A=d[0]**2+d[1]**2+d[2]**2,B=v[0]*d[0]+v[1]*d[1]+v[2]*d[2],D=B*B-A*(v[0]**2+v[1]**2+v[2]**2-r*r);if(D>0)hit((-B-Math.sqrt(D))/A,[255,125,92])}
+ return[t,c]}
+const Z=new Float32Array(W*H),COL=[],toW=(u,v,z)=>{const x=(u-CX)*z/F,y=(v-CY)*z/F;return[0,1,2].map(i=>CAM[i]+x*EX[i]+y*EY[i]+z*EZ[i])};
+const R0=(()=>{const r=rng(5),o=[];for(let v=0;v<H;v++)for(let u=0;u<W;u++){const x=(u-CX)/F,y=(v-CY)/F,[t,c]=ray([0,1,2].map(i=>x*EX[i]+y*EY[i]+EZ[i]));let z=t+gauss(r)*1.5;if(r()<.012)z=t*(.72+.25*r());Z[v*W+u]=z;COL.push(c);o.push({p:toW(u,v,z),c,z})}return o})();
+let yaw=-28,pit=32;
+const V3=(id,w,h,sc,cz)=>{const e=$(id);e.width=w;e.height=h;const g=e.getContext('2d'),a=yaw*Math.PI/180,b=pit*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
+ const pj=p=>{const x=p[0]*ca-p[1]*sa,y=p[0]*sa+p[1]*ca,z=p[2]-cz;return[w/2+x*sc,h/2-(y*sb+z*cb)*sc,y*cb-z*sb]};
+ return{g,pj,pts(L,r){const q=L.map(o=>[pj(o.p),o.k||o.c,o.r||r]).sort((x,y)=>y[0][2]-x[0][2]);for(const[p,c,r]of q){g.fillStyle=`rgb(${c})`;g.fillRect(p[0]-r,p[1]-r,2*r,2*r)}},
+ line(a,b,c,w){a=pj(a);b=pj(b);g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()},
+ text(p,t,c='#fff',dy=0){p=pj(p);g.font='bold 24px "Noto Sans JP",sans-serif';g.textAlign='center';g.lineWidth=6;g.strokeStyle='#101418';g.strokeText(t,p[0],p[1]+dy);g.fillStyle=c;g.fillText(t,p[0],p[1]+dy)}}};
+const NEAR=R0.filter(o=>o.z<900);
+function dMake(){const e=$('a'),k=10;e.width=W*k;e.height=H*k;const g=e.getContext('2d');for(let v=0;v<H;v++)for(let u=0;u<W;u++){const t=Math.min(1,Math.max(0,(Z[v*W+u]-420)/800)),c=[[186,230,253],[59,130,196],[20,40,80]],a=t<.5?0:1,s=t<.5?t*2:t*2-1;g.fillStyle=`rgb(${[0,1,2].map(i=>c[a][i]+(c[a+1][i]-c[a][i])*s)})`;g.fillRect(u*k,v*k,k,k)}
+ g.strokeStyle='#ff8d66';g.lineWidth=4;g.strokeRect(S.u*k-6,S.v*k-6,k+12,k+12);
+ const z=Z[S.v*W+S.u],x=(S.u-CX)*z/F,y=(S.v-CY)*z/F,p=toW(S.u,S.v,z),q=V3('b',960,720,.78,60);q.pts(R0,2.6);q.line(CAM,p,'#ff8d66',4);q.pts([{p,c:[255,141,102]}],9);q.pts([{p:CAM,c:[255,255,255]}],10);q.text(CAM,'カメラ','#fff',-20);
+ cap('距離画像（明るいほど近い）。ドラッグで画素を選ぶ','点群。ドラッグで回す',`(u, v) = (${S.u}, ${S.v})、距離 Z = ${n0(z)} mm → (X, Y, Z) = (${n0(x)}, ${n0(y)}, ${n0(z)}) mm`)}
+function voxel(L,s){const m=new Map();for(const o of L){const k=o.p.map(v=>Math.floor(v/s)).join();let q=m.get(k);if(!q)m.set(k,q={p:[0,0,0],c:[0,0,0],n:0});for(let i=0;i<3;i++){q.p[i]+=o.p[i];q.c[i]+=o.c[i]}q.n++}return[...m.values()].map(q=>({p:q.p.map(v=>v/q.n),c:q.c.map(v=>v/q.n)}))}
+function dVoxel(){const a=V3('a',960,640,1.45,20),b=V3('b',960,640,1.45,20),L=voxel(NEAR,S.leaf);a.pts(NEAR,3.5);b.pts(L,Math.min(12,3+S.leaf/8));cap(`元の点群 ${NEAR.length} 点。ドラッグで回す`,`1マスに1点（重心）`,`${NEAR.length} 点 → ${L.length} 点（${n0(L.length/NEAR.length*100)}%）`)}
+let KN=null;
+function knn(L){const n=L.length,o=new Float32Array(n);for(let i=0;i<n;i++){const b=[];for(let j=0;j<n;j++){if(i===j)continue;const a=L[i].p,c=L[j].p,d=(a[0]-c[0])**2+(a[1]-c[1])**2+(a[2]-c[2])**2;if(b.length<8||d<b[7]){let q=b.length;while(q&&b[q-1]>d)q--;b.splice(q,0,d);if(b.length>8)b.pop()}}o[i]=b.reduce((s,v)=>s+Math.sqrt(v),0)/8}return o}
+function dClean(){const L=R0.filter(o=>o.z<=S.far);let bad=new Set;if(S.out&&L.length>9){if(!KN||KN.f!==S.far)KN={f:S.far,d:knn(L)};const d=KN.d,m=d.reduce((a,b)=>a+b,0)/d.length,s=Math.sqrt(d.reduce((a,b)=>a+(b-m)**2,0)/d.length);L.forEach((o,i)=>{if(d[i]>m+S.sd*s)bad.add(o)})}
+ V3('a',1440,450,.8,20).pts(R0.filter(o=>o.z<=S.far).map(o=>bad.has(o)?{p:o.p,c:[255,60,90],r:4.5}:o),2.6);cap('ドラッグで回す。赤は外れ値と判定した点','',`全体 ${R0.length} 点 → 距離で絞って ${L.length} 点${S.out?` → 外れ値 ${bad.size} 点を消して ${L.length-bad.size} 点`:''}`)}
+// 以降は、絞って間引いた点群を使う
+const VX=voxel(NEAR.filter((o,i)=>{const u=R0.indexOf(o);return Math.abs(Z[u]-Zt(u))<12}),7);
+function Zt(i){const u=i%W,v=i/W|0;return ray([0,1,2].map(k=>(u-CX)/F*EX[k]+(v-CY)/F*EY[k]+EZ[k]))[0]}
+const dist=(q,p)=>Math.abs(q.n[0]*p[0]+q.n[1]*p[1]+q.n[2]*p[2]+q.d),cnt=q=>VX.reduce((s,o)=>s+(dist(q,o.p)<S.th),0);
+const pr=rng(21);
+function ransac(k){for(let i=0;i<k;i++){const t=[0,1,2].map(()=>VX[Math.floor(pr()*VX.length)].p),a=t[1].map((v,i)=>v-t[0][i]),b=t[2].map((v,i)=>v-t[0][i]),n=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],l=Math.hypot(...n);if(l<1){i--;continue}for(let j=0;j<3;j++)n[j]/=l;const q={n,d:-(n[0]*t[0][0]+n[1]*t[0][1]+n[2]*t[0][2]),t};PL.cur=q;PL.n++;if(!PL.best||cnt(q)>cnt(PL.best))PL.best=q}}
+function dPlane(){const q=S.hide?PL.best:PL.cur,v=V3('a',1440,450,1.35,20);v.pts(VX.filter(o=>!(S.hide&&q&&dist(q,o.p)<S.th)).map(o=>q&&!S.hide&&dist(q,o.p)<S.th?{p:o.p,c:[74,222,128]}:o),3.8);
+ if(q&&!S.hide){for(let i=0;i<3;i++)v.line(q.t[i],q.t[(i+1)%3],'#ff8d66',4);v.pts(q.t.map(p=>({p,c:[255,141,102]})),9)}
+ cap('緑: 選んだ3点（オレンジ）を通る平面に近い点','',!PL.cur?'「1回試す」で、適当な3点を選んで平面を作ります':S.hide?`いちばん多かった平面の ${cnt(PL.best)} 点を消して、残り ${VX.length-cnt(PL.best)} 点`:`${PL.n} 回目: ${PL.cur===PL.best?'いちばん良い平面。':''}平面に近い点 ${cnt(PL.cur)}（これまでの最多 ${cnt(PL.best)} / 全体 ${VX.length}）`)}
+const OB=voxel(NEAR.filter(o=>{const u=R0.indexOf(o);return Math.abs(Z[u]-Zt(u))<12&&o.p[2]>8}),5);
+function groups(L,t){const g=new Int32Array(L.length).fill(-1),o=[];for(let s=0;s<L.length;s++)if(g[s]<0){const q=[s],m=[];g[s]=o.length;while(q.length){const i=q.pop();m.push(L[i]);const a=L[i].p;for(let j=0;j<L.length;j++)if(g[j]<0){const b=L[j].p;if((a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2<t*t){g[j]=g[s];q.push(j)}}}o.push(m)}return o}
+function dCluster(){const PAL=[[111,178,242],[255,200,58],[255,125,92],[74,222,128],[192,132,252],[45,212,191],[244,114,182]],all=groups(OB,S.tol),G=all.filter(m=>m.length>=15).sort((a,b)=>b.length-a.length),v=V3('a',1440,450,2.1,40),D=[];for(const m of all)if(m.length<15)for(const o of m)D.push({p:o.p,c:[90,98,108]});G.forEach((m,i)=>m.forEach(o=>D.push({p:o.p,c:PAL[i%7]})));v.pts(D,5);
+ const E=[];G.forEach((m,i)=>{const a=[0,1,2].map(k=>Math.min(...m.map(o=>o.p[k]))),b=[0,1,2].map(k=>Math.max(...m.map(o=>o.p[k]))),c=a.map((x,k)=>(x+b[k])/2),P=j=>[j&1?b[0]:a[0],j&2?b[1]:a[1],j&4?b[2]:a[2]];for(const[x,y]of[[0,1],[1,3],[3,2],[2,0],[4,5],[5,7],[7,6],[6,4],[0,4],[1,5],[2,6],[3,7]])v.line(P(x),P(y),'#fff',2);v.text([c[0],c[1],b[2]],'ABCDEFGHIJKLMNOP'[i]||'',undefined,-14);if(i<3)E.push(`${'ABC'[i]} (${c.map(n0).join(', ')})`)});
+ cap('ドラッグで回す。灰色は点が15個未満のかけら','',G.length?`かたまり ${G.length} 個。箱の中心 ${E.join('、')} mm`:'15点以上のかたまりがありません。間隔を広げてください')}
+// ICP: 上から見た2次元。型（青）を、見えた点（黄）に重ねる
+const MOD=(()=>{const o=[],s=(a,b,c,d)=>{const n=Math.round(Math.hypot(c-a,d-b)/4);for(let i=0;i<n;i++)o.push([a+(c-a)*i/n,b+(d-b)*i/n])};const P=[[-80,-50],[80,-50],[80,-5],[-20,-5],[-20,60],[-80,60]];P.forEach((p,i)=>s(...p,...P[(i+1)%6]));return o})();
+const tf=(T,p)=>[T[2]*p[0]-T[3]*p[1]+T[0],T[3]*p[0]+T[2]*p[1]+T[1]],TA=25,TR=[30,10,Math.cos(TA*Math.PI/180),Math.sin(TA*Math.PI/180)];
+const OBS=(()=>{const r=rng(9);return MOD.filter(p=>p[1]<-4.5||p[0]>-21||p[0]<-79).map(p=>tf(TR,p)).map(p=>[p[0]+gauss(r)*1.2,p[1]+gauss(r)*1.2])})();
+let IT=null,In=0,Ia=null;
+function istart(){const a=(TA+S.ang)*Math.PI/180;IT=[-25,-30,Math.cos(a),Math.sin(a)];In=0;Ia=S.ang}
+const pairs=()=>{const m=MOD.map(p=>tf(IT,p));return OBS.map(o=>{let b=1e9,k=0;m.forEach((p,i)=>{const d=(p[0]-o[0])**2+(p[1]-o[1])**2;if(d<b){b=d;k=i}});return[m[k],o,b]})};
+function icp(n){for(let k=0;k<n;k++){const P=pairs(),c=[0,0,0,0];for(const[a,b]of P){c[0]+=a[0];c[1]+=a[1];c[2]+=b[0];c[3]+=b[1]}for(let i=0;i<4;i++)c[i]/=P.length;let s=0,t=0;for(const[a,b]of P){const x=a[0]-c[0],y=a[1]-c[1],X=b[0]-c[2],Y=b[1]-c[3];s+=x*Y-y*X;t+=x*X+y*Y}
+  const h=Math.atan2(s,t),C=Math.cos(h),D=Math.sin(h);IT=[C*(IT[0]-c[0])-D*(IT[1]-c[1])+c[2],D*(IT[0]-c[0])+C*(IT[1]-c[1])+c[3],C*IT[2]-D*IT[3],D*IT[2]+C*IT[3]];In++;if(Math.abs(h)<1e-5&&Math.hypot(c[0]-c[2],c[1]-c[3])<1e-3)break}}
+function dIcp(){if(!IT||Ia!==S.ang)istart();const e=$('a');e.width=1440;e.height=450;const g=e.getContext('2d'),X=p=>[700+p[0]*1.75,232-p[1]*1.75],P=pairs(),dot=(p,c,r)=>{p=X(p);g.fillStyle=c;g.beginPath();g.arc(p[0],p[1],r,0,7);g.fill()};g.strokeStyle='#64707c';g.lineWidth=1.5;for(const[a,b]of P){const x=X(a),y=X(b);g.beginPath();g.moveTo(...x);g.lineTo(...y);g.stroke()}
+ for(const p of OBS)dot(p,'#ffc83a',5);for(const p of MOD)dot(tf(IT,p),'#6fb2f2',4);
+ const rm=Math.sqrt(P.reduce((s,p)=>s+p[2],0)/P.length);let a=Math.atan2(IT[3],IT[2])*180/Math.PI-TA;a=((a+180)%360+360)%360-180;
+ cap('上から見た図。青: 部品の型、黄: カメラで見えた点、線: いちばん近い点との組','',`${In} 回目: 点のずれ ${rm.toFixed(1)} mm、向きの誤差 ${Math.abs(a).toFixed(0)}°`)}
+const spin=(e,dx,dy)=>{yaw-=dx*.4;pit=Math.min(89,Math.max(2,pit+dy*.3));draw()};
+drag('a',(e,dx,dy,c)=>{const s=cur();if(s==='make'){const r=c.getBoundingClientRect();S.u=Math.min(W-1,Math.max(0,Math.floor((e.clientX-r.left)/r.width*W)));S.v=Math.min(H-1,Math.max(0,Math.floor((e.clientY-r.top)/r.height*H)));draw()}else if(s!=='icp')spin(e,dx,dy)});
+drag('b',spin);
+draw();
+}
+</script>
+</body>
+</html>

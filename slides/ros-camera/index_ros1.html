@@ -42,6 +42,8 @@
         .reveal table.use td:first-child { font-weight: bold; white-space: nowrap; }
         .reveal table.use tr.best td { background: #1f3b2d; }
         .reveal table.use tr.best td:first-child { color: #86efac; }
+        .reveal .cards.flow img { height: 200px; }
+        .reveal pre code .hljs-comment { color: #9fb3c8; font-style: normal; }
         .reveal .lead { font-size: 0.65em; margin: 0; line-height: 1.6; }
     </style>
 </head>
@@ -398,52 +400,218 @@ rosrun tf2_ros static_transform_publisher \
                 </section>
             </section>
 
-            <!-- スライド7: 画像処理 -->
+            <!-- スライド7: 画像処理（縦に1枚ずつ） -->
             <section>
-                <h2>画像処理</h2>
-                <ul>
-                    <li>OpenCVをよく使います</li>
-                    <li>フィルタリング・エッジ検出</li>
-                    <li>物体検出・特徴抽出</li>
-                    <li>機械学習による分類</li>
-                    <li>cv_bridge でROSメッセージ変換</li>
-                    <li>image_transport で効率的な画像転送</li>
-                </ul>
+                <section>
+                    <h2 class="msg">画像処理: 画像から、物の位置を取り出す</h2>
+                    <div class="cards c2 flow">
+                        <figure><img data-src="media/ip_raw.webp" alt="ノイズが乗っている"><figcaption><strong>撮った画像</strong> ノイズが乗っている</figcaption></figure>
+                        <figure><img data-src="media/ip_filter.webp" alt="フィルタ"><figcaption><strong>① ノイズを消す</strong> フィルタ</figcaption></figure>
+                        <figure><img data-src="media/ip_mask.webp" alt="色やエッジ"><figcaption><strong>② 使う部分を抜く</strong> 色やエッジ</figcaption></figure>
+                        <figure><img data-src="media/ip_blob.webp" alt="物の画素 (u, v) が分かる"><figcaption><strong>③ かたまりと重心</strong> 物の画素 (u, v) が分かる</figcaption></figure>
+                    </div>
+                    <p class="note">画像処理の道具は OpenCV。1つずつ動かして見ていく</p>
+                </section>
+
+                <section>
+                    <h2 class="msg">画像は、数字の並び</h2>
+                    <p class="full"><a href="interactive_app/image_processing.html#pixel" target="_blank">全画面表示</a></p>
+                    <iframe class="app" data-src="interactive_app/image_processing.html?step=pixel" title="画像は、数字の並び"></iframe>
+                    <p class="note">カップと机は、グレーだと近い数字で、色なら大きく違う。画像処理は、この数字の計算</p>
+                </section>
+
+                <section>
+                    <h2 class="msg">ノイズを消す</h2>
+                    <p class="full"><a href="interactive_app/image_processing.html#filter" target="_blank">全画面表示</a></p>
+                    <iframe class="app" data-src="interactive_app/image_processing.html?step=filter" title="ノイズを消す"></iframe>
+                    <p class="note">ごま塩にはメディアン、ざらつきにはガウシアン。大きくしすぎると、細かい形も消える</p>
+                </section>
+
+                <section>
+                    <h2 class="msg">エッジ: 明るさが急に変わる所</h2>
+                    <p class="full"><a href="interactive_app/image_processing.html#edge" target="_blank">全画面表示</a></p>
+                    <iframe class="app" data-src="interactive_app/image_processing.html?step=edge" title="エッジ: 明るさが急に変わる所"></iframe>
+                    <p class="note">先にぼかすと、ノイズの線が減る。影の境目もエッジになるので注意</p>
+                </section>
+
+                <section>
+                    <h2 class="msg">色で抜く: RGBより、HSV</h2>
+                    <p class="full"><a href="interactive_app/image_processing.html#color" target="_blank">全画面表示</a></p>
+                    <iframe class="app" data-src="interactive_app/image_processing.html?step=color" title="色で抜く: RGBより、HSV"></iframe>
+                    <p class="note">HSVは、色合い・鮮やかさ・明るさ。部屋が暗くなっても、色合いは変わりにくい</p>
+                </section>
+
+                <section>
+                    <h2 class="msg">かたまりに分けて、重心を出す</h2>
+                    <p class="full"><a href="interactive_app/image_processing.html#find" target="_blank">全画面表示</a></p>
+                    <iframe class="app" data-src="interactive_app/image_processing.html?step=find" title="かたまりに分けて、重心を出す"></iframe>
+                    <p class="note">オープニングは、白い部分を縮めてから戻す処理。小さなごみだけが消える</p>
+                </section>
+
+                <section>
+                    <h2 class="msg">OpenCVで書くと</h2>
+                    <pre style="font-size: 0.42em;"><code class="language-python">import cv2
+import numpy as np
+
+img = cv2.medianBlur(img, 3)                              # ノイズを消す
+hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+mask = cv2.inRange(hsv, (16, 115, 30), (28, 255, 255))    # 黄色。OpenCVのHは0〜179
+kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))
+mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, kernel)     # 小さなごみを消す
+
+n, _, stats, centers = cv2.connectedComponentsWithStats(mask)
+if n &gt; 1:                                                 # 0番は背景
+    i = 1 + np.argmax(stats[1:, cv2.CC_STAT_AREA])        # いちばん大きい物
+    u, v = centers[i]                                     # 重心の画素
+    Z = depth[int(v), int(u)]                             # 距離画像から
+    X, Y = (u - cx) * Z / fx, (v - cy) * Z / fy           # カメラから見た位置</code></pre>
+                    <p class="note"><code>depth</code> は、カラー画像と画素の位置をそろえた距離画像。<code>fx</code> などは内部パラメータ</p>
+                </section>
+
+                <section>
+                    <h2 class="msg">ROSでは、cv_bridgeで変換する</h2>
+                    <pre style="font-size: 0.42em;"><code class="language-python">import cv2
+import rospy
+from cv_bridge import CvBridge
+from sensor_msgs.msg import Image
+
+bridge = CvBridge()
+
+def callback(msg):
+    img = bridge.imgmsg_to_cv2(msg, 'bgr8')               # ROS → OpenCV
+    hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+    mask = cv2.inRange(hsv, (16, 115, 30), (28, 255, 255))
+    out = bridge.cv2_to_imgmsg(mask, 'mono8')             # OpenCV → ROS
+    out.header = msg.header                               # 時刻と座標系を引き継ぐ
+    pub.publish(out)
+
+rospy.init_node('find_yellow')
+pub = rospy.Publisher('mask', Image, queue_size=1)
+rospy.Subscriber('/camera/image_raw', Image, callback, queue_size=1)
+rospy.spin()</code></pre>
+                    <p class="note"><code>cv2</code> はaptの <code>python3-opencv</code> を使う。pip版と混ざると、<code>cv_bridge</code> で落ちることがある</p>
+                </section>
+
+                <section>
+                    <h2 class="msg">ルールで書くか、学習させるか</h2>
+                    <p class="lead">色や形を人が決められるなら、画像処理だけで足りる</p>
+                    <table class="use">
+                        <tr><th></th><th>画像処理（OpenCV）</th><th>機械学習（YOLOなど）</th></tr>
+                        <tr><td>向く場面</td><td>照明も背景も決まっている</td><td>物の種類や背景が変わる</td></tr>
+                        <tr><td>準備</td><td>しきい値を調整する</td><td>学習データを集める</td></tr>
+                        <tr><td>計算</td><td>軽い。CPUで動く</td><td>重い。GPUがあると速い</td></tr>
+                        <tr><td>例</td><td>色の付いた部品、マーカー</td><td>カップ、人、散らかった机</td></tr>
+                    </table>
+                    <p class="note">機械学習を使う方法は、<a href="../object-detection/index.html" style="color: #7dd3fc; text-decoration: underline;">物体検出の章</a>で説明する</p>
+                </section>
             </section>
 
-            <!-- スライド8: ポイントクラウド -->
+            <!-- スライド8: ポイントクラウド（縦に1枚ずつ） -->
             <section>
                 <section>
-                    <h2>ポイントクラウド</h2>
-                    <ul>
-                        <li>3次元点群データ</li>
-                        <li>デプスカメラ・LiDARから生成</li>
-                        <li>さすがに処理が重たいので、リアルタイムな処理は基本はC++で扱います</li>
-                        <li>フィルタリング・セグメンテーション</li>
-                        <li>物体認識・マッピング</li>
-                    </ul>
+                    <h2 class="msg">ポイントクラウド: 物の3D位置を出す</h2>
+                    <div class="cards c2 flow">
+                        <figure><img data-src="media/pc_depth.webp" alt="画素ごとの、カメラからの距離"><figcaption><strong>距離画像</strong> 画素ごとの、カメラからの距離</figcaption></figure>
+                        <figure><img data-src="media/pc_down.webp" alt="点ごとに (X, Y, Z) を持つ"><figcaption><strong>① 点群にして減らす</strong> 1点が (X, Y, Z)</figcaption></figure>
+                        <figure><img data-src="media/pc_plane.webp" alt="緑が、机と判定した点"><figcaption><strong>② 机を見つけて消す</strong> 緑が、机と判定した点</figcaption></figure>
+                        <figure><img data-src="media/pc_cluster.webp" alt="物の3D位置と大きさが分かる"><figcaption><strong>③ 物ごとに分ける</strong> 3D位置と大きさ</figcaption></figure>
+                    </div>
+                    <p class="note">外部パラメータで変換すれば、ロボットの目標位置になる</p>
                 </section>
 
                 <section>
-                    <h2>PCL(Point Cloud Library)</h2>
-                    <ul>
-                        <li>ROSの発展と共に開発されてきたのがPCL(PointCloudLibrary)です</li>
-                        <li>C++用です</li>
-                        <li>豊富なアルゴリズム</li>
-                        <li>ROS標準のpoint_cloud2メッセージ対応</li>
-                        <li>リアルタイム処理に最適</li>
-                    </ul>
+                    <h2 class="msg">距離画像の1画素が、1つの点になる</h2>
+                    <p class="full"><a href="interactive_app/point_cloud.html#make" target="_blank">全画面表示</a></p>
+                    <iframe class="app" data-src="interactive_app/point_cloud.html?step=make" title="距離画像の1画素が、1つの点になる"></iframe>
+                    <p class="note">X = (u − cx) Z / f、Y = (v − cy) Z / f。ここで内部パラメータを使う。物の陰は、点がない</p>
                 </section>
 
                 <section>
-                    <h2>Open3D for Python</h2>
-                    <ul>
-                        <li>可視化くらいならpythonでもok</li>
-                        <li>Open3Dというライブラリで扱えます</li>
-                        <li>プロトタイピング・可視化に便利</li>
-                        <li>Jupyter Notebookでの解析</li>
-                        <li>機械学習との連携</li>
-                    </ul>
+                    <h2 class="msg">点を減らす: ボクセルフィルタ</h2>
+                    <p class="full"><a href="interactive_app/point_cloud.html#voxel" target="_blank">全画面表示</a></p>
+                    <iframe class="app" data-src="interactive_app/point_cloud.html?step=voxel" title="点を減らす: ボクセルフィルタ"></iframe>
+                    <p class="note">1マスを1点にまとめる。後の計算が軽くなるが、大きすぎると形が崩れる</p>
+                </section>
+
+                <section>
+                    <h2 class="msg">要らない点を捨てる</h2>
+                    <p class="full"><a href="interactive_app/point_cloud.html#clean" target="_blank">全画面表示</a></p>
+                    <iframe class="app" data-src="interactive_app/point_cloud.html?step=clean" title="要らない点を捨てる"></iframe>
+                    <p class="note">距離で絞ってから、周りに点が少ない「外れ値」を消す。厳しすぎると物も消える</p>
+                </section>
+
+                <section>
+                    <h2 class="msg">机を見つけて消す: RANSAC</h2>
+                    <p class="full"><a href="interactive_app/point_cloud.html#plane" target="_blank">全画面表示</a></p>
+                    <iframe class="app" data-src="interactive_app/point_cloud.html?step=plane" title="机を見つけて消す: RANSAC"></iframe>
+                    <p class="note">適当な3点で平面を作り、近い点を数える。何度も試して、いちばん多い平面を机とみなす</p>
+                </section>
+
+                <section>
+                    <h2 class="msg">物ごとに分ける: クラスタリング</h2>
+                    <p class="full"><a href="interactive_app/point_cloud.html#cluster" target="_blank">全画面表示</a></p>
+                    <iframe class="app" data-src="interactive_app/point_cloud.html?step=cluster" title="物ごとに分ける: クラスタリング"></iframe>
+                    <p class="note">近い点どうしをまとめる。間隔が狭いとばらばらになり、広いと隣の物とくっつく</p>
+                </section>
+
+                <section>
+                    <h2 class="msg">向きまで知る: 形を重ねる（ICP）</h2>
+                    <p class="full"><a href="interactive_app/point_cloud.html#icp" target="_blank">全画面表示</a></p>
+                    <iframe class="app" data-src="interactive_app/point_cloud.html?step=icp" title="向きまで知る: 形を重ねる（ICP）"></iframe>
+                    <p class="note">近い点を組にして重ねる、を繰り返す。最初の向きが大きく違うと失敗する</p>
+                </section>
+
+                <section>
+                    <h2 class="msg">Open3Dで書くと</h2>
+                    <pre style="font-size: 0.42em;"><code class="language-python">import numpy as np
+import open3d as o3d
+
+pcd = o3d.geometry.PointCloud(o3d.utility.Vector3dVector(xyz))   # N×3、単位は m
+pcd = pcd.voxel_down_sample(0.005)                               # 5 mm に1点
+pcd, _ = pcd.remove_statistical_outlier(nb_neighbors=20, std_ratio=2.0)
+
+plane, idx = pcd.segment_plane(distance_threshold=0.008, ransac_n=3,
+                               num_iterations=200)               # 机を見つける
+objects = pcd.select_by_index(idx, invert=True)                  # 机を消す
+
+labels = np.array(objects.cluster_dbscan(eps=0.015, min_points=10))
+for i in range(labels.max() + 1):                                # -1 は、どこにも入らない点
+    part = objects.select_by_index(np.where(labels == i)[0])
+    print(i, part.get_axis_aligned_bounding_box().get_center())</code></pre>
+                    <p class="note"><code>pip install open3d</code> で入る。しきい値は、点の間隔とセンサの誤差に合わせて決める</p>
+                </section>
+
+                <section>
+                    <h2 class="msg">ROSでは、PointCloud2で届く</h2>
+                    <pre style="font-size: 0.43em;"><code class="language-python">import numpy as np
+import rospy
+from sensor_msgs import point_cloud2
+from sensor_msgs.msg import PointCloud2
+
+def callback(msg):
+    xyz = np.array(list(point_cloud2.read_points(         # N×3 の配列、単位は m
+        msg, field_names=('x', 'y', 'z'), skip_nans=True))).reshape(-1, 3)
+    xyz = xyz[xyz[:, 2] &lt; 1.0]                            # 1 m より近い点だけ残す
+    pub.publish(point_cloud2.create_cloud_xyz32(msg.header, xyz))
+
+rospy.init_node('near_points')
+pub = rospy.Publisher('near_points', PointCloud2, queue_size=1)
+rospy.Subscriber('/camera/depth/color/points', PointCloud2, callback, queue_size=1)
+rospy.spin()</code></pre>
+                    <p class="note">RealSense ROSを、点群も出す設定で起動しておく。重いので、早めに点を減らす</p>
+                </section>
+
+                <section>
+                    <h2 class="msg">PCLとOpen3Dの使い分け</h2>
+                    <p class="lead">まずOpen3Dで手順を決め、速さが要るならPCLで書き直す</p>
+                    <table class="use">
+                        <tr><th></th><th>Open3D</th><th>PCL</th></tr>
+                        <tr><td>言語</td><td>Python（C++もある）</td><td>C++</td></tr>
+                        <tr><td>向く場面</td><td>試作、可視化、解析</td><td>ロボット上で動かし続ける処理</td></tr>
+                        <tr><td>ROSとのやり取り</td><td>座標の配列を取り出して渡す</td><td><code>pcl_conversions</code> で変換</td></tr>
+                        <tr><td>この章の処理</td><td>すべてある</td><td>すべてある</td></tr>
+                    </table>
+                    <p class="note">Pythonのfor文で1点ずつ処理すると遅い。配列のまま計算するか、ライブラリに任せる</p>
                 </section>
             </section>
 

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>画像処理の基本</title>
+<!--
+  camera_model.html と同じ使い方。?step=名前 で1つだけ表示し（スライドの iframe 用）、
+  step なしで開くと章のタブで行き来できる。画像はすべてこの中で描いた作り物。
+  pixel / filter / edge / color / find
+-->
+<style>
+:root{color-scheme:dark;--bg:#191919;--ink:#f2f4f6;--sub:#b4bec8;--line:#3d4853;--soft:#262d35;--blue:#6fb2f2;--red:#ff8d66;--yel:#ffd84a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif}
+main{max-width:1000px;margin:auto;padding:4px 14px}
+nav{display:flex;flex-wrap:wrap;gap:4px;max-width:1000px;margin:auto;padding:10px 14px 0}
+nav a{color:var(--ink);text-decoration:none;padding:6px 12px;border:1px solid var(--line);border-radius:6px;font-size:14px}
+nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
+.v{display:grid;grid-template-columns:1fr 1fr;gap:14px}.v.one{grid-template-columns:1fr;max-width:760px;margin:auto}
+.v p{margin:0;font-size:15px;font-weight:700}
+canvas{display:block;width:100%;height:auto;background:#101418;border-radius:4px;touch-action:none}
+canvas.drag{cursor:grab}canvas.pick{cursor:crosshair}
+.o{background:var(--yel);color:#101418;font-weight:700;font-size:18px;line-height:1.45;padding:6px 14px;margin:7px 0 5px;border-radius:4px}
+.c{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:2px 24px;font-size:15px}
+.c label{display:flex;justify-content:space-between;gap:8px}
+input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--blue)}
+button{font:inherit;font-size:15px;min-height:34px;padding:3px 14px;border:1px solid var(--sub);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.r{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0}.r span{align-self:center;font-size:14px;color:var(--sub)}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+</style>
+</head>
+<body>
+<nav id="nav" aria-label="ステップ"></nav>
+<main>
+<div class="v" id="view"><div><p id="pa"></p><canvas id="a" role="img" aria-label="元の画像"></canvas></div><div><p id="pb"></p><canvas id="b" role="img" aria-label="処理した結果"></canvas></div></div>
+<div class="o" id="o" aria-live="polite"></div>
+<div class="r" id="r"></div>
+<div class="c" id="c"></div>
+</main>
+<script>
+{
+const S={mode:'gray',u:180,v:104,noise:'salt',fil:'med',k:3,blur:3,th:60,row:100,light:100,space:'hsv',open:0,area:0};
+const STEPS=[
+ {id:'pixel',t:'画素',draw:dPixel,btn:[{k:'mode',v:'gray',t:'明るさ（グレー）'},{k:'mode',v:'color',t:'色（RGB）'}],rng:[['u','横の位置 u',8,311,1,''],['v','縦の位置 v',6,193,1,'']]},
+ {id:'filter',t:'ノイズを消す',draw:dFilter,btn:[{t:'ノイズ'},{k:'noise',v:'salt',t:'ごま塩'},{k:'noise',v:'gauss',t:'ざらつき'},{t:'フィルタ'},{k:'fil',v:'med',t:'メディアン'},{k:'fil',v:'gau',t:'ガウシアン'}],rng:[['k','フィルタの大きさ',1,11,2,'画素']]},
+ {id:'edge',t:'エッジ',draw:dEdge,rng:[['blur','先にぼかす大きさ',1,9,2,'画素'],['th','しきい値',10,250,10,''],['row','調べる行 v',10,190,1,'']]},
+ {id:'color',t:'色で抜く',draw:dColor,btn:[{t:'黄色の決め方'},{k:'space',v:'rgb',t:'RGBの範囲'},{k:'space',v:'hsv',t:'HSVの範囲'}],rng:[['light','部屋の明るさ',30,130,5,'%']]},
+ {id:'find',t:'かたまりと重心',draw:dFind,rng:[['open','オープニングの大きさ',0,4,1,'画素'],['area','残す面積の下限',0,1500,50,'画素']]}];
+const ACT={};
+const $=i=>document.getElementById(i),n0=v=>String(Math.round(v)+0);
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const gauss=r=>Math.sqrt(-2*Math.log(r()+1e-9))*Math.cos(2*Math.PI*r());
+const qs=new URLSearchParams(location.search).get('step'),embed=STEPS.some(t=>t.id===qs);
+const cur=()=>embed?qs:(STEPS.some(t=>t.id===location.hash.slice(1))?location.hash.slice(1):STEPS[0].id);
+let shown='';
+function build(st){shown=st.id;
+ $('r').innerHTML=(st.btn||[]).map(b=>b.k?`<button data-k="${b.k}" data-v="${b.v}">${b.t}</button>`:b.f?`<button data-f="${b.f}">${b.t}</button>`:`<span>${b.t}</span>`).join('');
+ $('c').innerHTML=(st.rng||[]).map(([k,l,a,b,s])=>`<div><label for="i-${k}"><span>${l}</span><b id="v-${k}"></b></label><input type="range" id="i-${k}" data-k="${k}" min="${a}" max="${b}" step="${s}"></div>`).join('');
+ $('view').classList.toggle('one',!!st.one);$('b').parentElement.hidden=!!st.one}
+function draw(){const st=STEPS.find(s=>s.id===cur());if(shown!==st.id)build(st);
+ $('nav').hidden=embed;if(!embed)$('nav').innerHTML=STEPS.map(s=>`<a href="#${s.id}"${s===st?' aria-current="page"':''}>${s.t}</a>`).join('');
+ for(const[k,,,,,u]of st.rng||[]){$('i-'+k).value=S[k];$('v-'+k).textContent=S[k]+(u?' '+u:'')}
+ for(const e of document.querySelectorAll('[data-v]'))e.setAttribute('aria-pressed',String(S[e.dataset.k])===e.dataset.v);
+ st.draw()}
+$('c').addEventListener('input',e=>{S[e.target.dataset.k]=+e.target.value;draw()});
+$('r').addEventListener('click',e=>{const d=e.target.dataset;if(d.k)S[d.k]=isNaN(d.v)?d.v:+d.v;else if(d.f)ACT[d.f]();else return;draw()});
+const cap=(a,b,o)=>{$('pa').textContent=a;$('pb').textContent=b||'';$('o').textContent=o};
+function drag(id,f){let on=0,x,y;const c=$(id);c.addEventListener('pointerdown',e=>{on=1;x=e.clientX;y=e.clientY;c.setPointerCapture(e.pointerId);f(e,0,0,c)});c.addEventListener('pointermove',e=>{if(on){f(e,e.clientX-x,e.clientY-y,c);x=e.clientX;y=e.clientY}});for(const n of['pointerup','pointercancel'])c.addEventListener(n,()=>on=0)}
+addEventListener('hashchange',draw);
+
+const W=320,H=200,N=W*H;
+const mk=(w=W,h=H)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+// 作り物の場面: 灰色の机、黄色いカップ、青い箱、緑の缶。only を渡すとカップだけを白で描く
+function scene(only){const c=mk(),g=c.getContext('2d',{willReadFrequently:true}),f=s=>{g.fillStyle=only?'#fff':s};
+ if(!only){const q=g.createLinearGradient(0,0,W,H);q.addColorStop(0,'#a9aeb4');q.addColorStop(1,'#82888f');g.fillStyle=q;g.fillRect(0,0,W,H);
+  g.fillStyle='rgba(20,24,30,.28)';for(const[x,y,a,b]of[[158,136,46,13],[64,158,48,12],[262,150,34,11]]){g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fill()}
+  g.fillStyle='#2f62b5';g.fillRect(24,84,72,72);g.fillStyle='#4c82d8';g.beginPath();g.moveTo(24,84);g.lineTo(40,68);g.lineTo(112,68);g.lineTo(96,84);g.fill();g.fillStyle='#234c90';g.beginPath();g.moveTo(96,84);g.lineTo(112,68);g.lineTo(112,140);g.lineTo(96,156);g.fill();
+  g.fillStyle='#e8edf2';g.fillRect(36,104,46,26);g.fillStyle='#2f3945';for(let i=0;i<4;i++)g.fillRect(41,109+i*5,i%2?26:36,2);
+  let q2=g.createLinearGradient(236,0,284,0);q2.addColorStop(0,'#2d7d4f');q2.addColorStop(.35,'#58c483');q2.addColorStop(1,'#1f5e3a');g.fillStyle=q2;g.fillRect(236,62,48,84);g.beginPath();g.ellipse(260,146,24,8,0,0,7);g.fill();g.fillStyle='#c3cad1';g.beginPath();g.ellipse(260,62,24,8,0,0,7);g.fill()}
+ const q=g.createLinearGradient(122,0,182,0);q.addColorStop(0,'#d99a14');q.addColorStop(.4,'#ffc83a');q.addColorStop(1,'#c98a10');
+ g.strokeStyle=only?'#fff':'#dba01c';g.lineWidth=8;g.beginPath();g.ellipse(181,96,20,21,0,-1.75,2);g.stroke();
+ g.fillStyle=only?'#fff':q;g.beginPath();g.moveTo(122,66);g.lineTo(182,66);g.lineTo(177,128);g.quadraticCurveTo(152,142,127,128);g.fill();
+ f('#ffdc7a');g.beginPath();g.ellipse(152,66,30,9,0,0,7);g.fill();if(!only){g.fillStyle='#8f620c';g.beginPath();g.ellipse(152,67,25,6.5,0,0,7);g.fill()}
+ return g.getImageData(0,0,W,H).data}
+const D=scene(),CUP=new Uint8Array(N);{const m=scene(1);for(let i=0;i<N;i++)CUP[i]=m[i*4+3]>128?1:0}
+const BASE=[0,1,2].map(k=>Float32Array.from({length:N},(_,i)=>D[i*4+k])),gray=c=>c[0].map((v,i)=>.299*v+.587*c[1][i]+.114*c[2][i]);
+const GRAY=gray(BASE);
+const clamp=v=>v<0?0:v>255?255:v;
+function noisy(kind){const r=rng(7),c=BASE.map(a=>a.slice());for(let i=0;i<N;i++){if(kind==='salt'){const q=r();if(q<.05)for(const a of c)a[i]=q<.025?0:255}else for(const a of c)a[i]=clamp(a[i]+gauss(r)*24)}return c}
+const NO={salt:noisy('salt'),gauss:noisy('gauss')};
+const at=(x,y)=>Math.min(H-1,Math.max(0,y))*W+Math.min(W-1,Math.max(0,x));
+function blur(a,k){if(k<2)return a.slice();const h=k>>1,s=.3*((k-1)*.5-1)+.8,w=[];let t=0;for(let i=-h;i<=h;i++)t+=w[i+h]=Math.exp(-i*i/2/s/s);
+ const b=new Float32Array(N),o=new Float32Array(N);for(let y=0;y<H;y++)for(let x=0;x<W;x++){let z=0;for(let i=-h;i<=h;i++)z+=w[i+h]*a[at(x+i,y)];b[y*W+x]=z/t}
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){let z=0;for(let i=-h;i<=h;i++)z+=w[i+h]*b[at(x,y+i)];o[y*W+x]=z/t}return o}
+function median(a,k){if(k<2)return a.slice();const h=k>>1,o=new Float32Array(N),q=new Float32Array(k*k);for(let y=0;y<H;y++)for(let x=0;x<W;x++){let n=0;for(let j=-h;j<=h;j++)for(let i=-h;i<=h;i++)q[n++]=a[at(x+i,y+j)];o[y*W+x]=q.sort()[n>>1]}return o}
+const tmp=mk();
+function put(id,fn,k=3){const e=$(id);if(e.width!==W*k){e.width=W*k;e.height=H*k}const g=tmp.getContext('2d'),m=g.createImageData(W,H);for(let i=0;i<N;i++){const c=fn(i);m.data[i*4]=c[0];m.data[i*4+1]=c[1];m.data[i*4+2]=c[2];m.data[i*4+3]=255}g.putImageData(m,0,0);const q=e.getContext('2d');q.setTransform(1,0,0,1,0,0);q.imageSmoothingEnabled=false;q.drawImage(tmp,0,0,W*k,H*k);q.setTransform(k,0,0,k,0,0);return q}
+const rgb=c=>i=>[c[0][i],c[1][i],c[2][i]],G1=a=>i=>[a[i],a[i],a[i]],BW=a=>i=>a[i]?[255,255,255]:[0,0,0];
+function dPixel(){const col=S.mode==='color',g=put('a',col?rgb(BASE):G1(GRAY)),x0=S.u-6,y0=S.v-4;g.strokeStyle='#ff8d66';g.lineWidth=1.5;g.strokeRect(x0-.5,y0-.5,13,9);
+ const e=$('b');e.width=W*3;e.height=H*3;const q=e.getContext('2d');q.textAlign='center';q.textBaseline='middle';
+ for(let j=0;j<9;j++)for(let i=0;i<13;i++){const p=at(x0+i,y0+j),w=960/13,h=600/9,c=[0,1,2].map(k=>Math.round(BASE[k][p])),y=Math.round(GRAY[p]);q.fillStyle=col?`rgb(${c})`:`rgb(${y},${y},${y})`;q.fillRect(i*w,j*h,w+.5,h+.5);q.fillStyle=y>125?'#101418':'#fff';
+  if(col){q.font='bold 17px sans-serif';c.forEach((v,k)=>q.fillText(v,i*w+w/2,j*h+h/2+(k-1)*18))}else{q.font='bold 28px sans-serif';q.fillText(y,i*w+w/2,j*h+h/2)}}
+ q.strokeStyle='#ff8d66';q.lineWidth=6;q.strokeRect(6*960/13,4*600/9,960/13,600/9);
+ const p=at(S.u,S.v);cap('画像（320×200画素）。ドラッグで場所を選ぶ',col?'拡大（上からR、G、B）':'拡大（0が黒、255が白）',col?`(u, v) = (${S.u}, ${S.v}) の画素: R ${n0(BASE[0][p])}、G ${n0(BASE[1][p])}、B ${n0(BASE[2][p])}`:`(u, v) = (${S.u}, ${S.v}) の画素: 明るさ ${n0(GRAY[p])}`)}
+function dFilter(){const c=NO[S.noise],o=c.map(a=>S.fil==='med'?median(a,S.k):blur(a,S.k));put('a',rgb(c));put('b',rgb(o));const er=z=>z.reduce((s,a,k)=>{let t=0;for(let i=0;i<N;i++)t+=Math.abs(a[i]-BASE[k][i]);return s+t/N/3},0);
+ cap('ノイズの乗った画像',`${S.fil==='med'?'メディアン':'ガウシアン'} ${S.k}×${S.k}`,`ノイズのない画像との差（平均）: ${er(c).toFixed(1)} → ${er(o).toFixed(1)}`)}
+function sobel(a){const o=new Float32Array(N);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const p=(i,j)=>a[at(x+i,y+j)],gx=p(1,-1)+2*p(1,0)+p(1,1)-p(-1,-1)-2*p(-1,0)-p(-1,1),gy=p(-1,1)+2*p(0,1)+p(1,1)-p(-1,-1)-2*p(0,-1)-p(1,-1);o[y*W+x]=Math.hypot(gx,gy)}return o}
+const NG=gray(NO.gauss);
+function dEdge(){const a=blur(NG,S.blur),s=sobel(a),g=put('a',G1(a)),y=S.row;g.strokeStyle='#6fb2f2';g.lineWidth=1;g.beginPath();g.moveTo(0,y+.5);g.lineTo(W,y+.5);g.stroke();
+ g.fillStyle='rgba(16,20,24,.78)';g.fillRect(0,y>100?0:H-52,W,52);const b=y>100?50:H-2;g.strokeStyle='#ffd84a';g.lineWidth=1.3;g.beginPath();for(let x=0;x<W;x++)g.lineTo(x,b-a[y*W+x]*48/255);g.stroke();
+ let n=0,m=0;for(let i=0;i<N;i++)n+=s[i]>S.th;const q=put('b',i=>s[i]>S.th?[255,255,255]:[0,0,0]);q.strokeStyle='#6fb2f2';q.lineWidth=.8;q.beginPath();q.moveTo(0,y+.5);q.lineTo(W,y+.5);q.stroke();for(let x=1;x<W;x++)m+=s[y*W+x]>S.th&&!(s[y*W+x-1]>S.th);
+ cap('ぼかした画像と、青い行の明るさ（黄色）','明るさの変化がしきい値より大きい画素',`エッジと判定: 全体の ${(n/N*100).toFixed(1)}%。青い行では ${m} か所`)}
+function hsv(r,g,b){const M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m;let h=0;if(d)h=M===r?((g-b)/d+6)%6:M===g?(b-r)/d+2:(r-g)/d+4;return[h*60,M?d/M:0,M]}
+function maskAt(l){const r=rng(3),m=new Uint8Array(N),c=BASE.map(a=>a.map(v=>clamp(v*l)));for(const a of c)for(let i=0;i<N;i++)a[i]=clamp(a[i]+gauss(r)*4);for(let i=0;i<N;i++){const R=c[0][i],G=c[1][i],B=c[2][i];if(S.space==='rgb')m[i]=R>190&&G>130&&B<130;else{const h=hsv(R,G,B);m[i]=h[0]>=32&&h[0]<=56&&h[1]>.45&&h[2]>30}}return[c,m]}
+function dColor(){const[c,m]=maskAt(S.light/100);put('a',rgb(c));put('b',BW(m));let t=0,k=0,x=0;for(let i=0;i<N;i++){t+=CUP[i];if(m[i])CUP[i]?k++:x++}
+ cap('カメラの画像',S.space==='rgb'?'R>190、G>130、B<130 の画素':'色相 32〜56°、鮮やかさ 45%以上 の画素',`カップの ${n0(k/t*100)}% を抜き出せた（余計な画素 ${x}）`)}
+const RAW=(()=>{const r=rng(11),m=CUP.slice();for(let i=0;i<N;i++)if(r()<.012)m[i]^=1;for(const[x,y,q]of[[40,40,7],[214,170,9],[292,36,5]])for(let j=-q;j<=q;j++)for(let i=-q;i<=q;i++)if(i*i+j*j<=q*q)m[at(x+i,y+j)]=1;return m})();
+function morph(a,k,v){const o=new Uint8Array(N);for(let y=0;y<H;y++)for(let x=0;x<W;x++){let h=!v;for(let j=-k;j<=k&&h===!v;j++)for(let i=-k;i<=k;i++)if(i*i+j*j<=k*k&&a[at(x+i,y+j)]===(v?1:0)){h=!!v;break}o[y*W+x]=h?1:0}return o}
+function blobs(m){const l=new Int32Array(N),o=[];for(let s=0;s<N;s++)if(m[s]&&!l[s]){const b={n:0,x:0,y:0,a:W,b:H,c:0,d:0},q=[s];l[s]=o.push(b);while(q.length){const p=q.pop(),x=p%W,y=p/W|0;b.n++;b.x+=x;b.y+=y;b.a=Math.min(b.a,x);b.c=Math.max(b.c,x);b.b=Math.min(b.b,y);b.d=Math.max(b.d,y);for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+i,Y=y+j,z=Y*W+X;if(X>=0&&Y>=0&&X<W&&Y<H&&m[z]&&!l[z]){l[z]=l[s];q.push(z)}}}b.x/=b.n;b.y/=b.n}return[l,o]}
+function dFind(){const m=S.open?morph(morph(RAW,S.open,0),S.open,1):RAW,[l,o]=blobs(m),ok=o.map(b=>b.n>=S.area),PAL=[[111,178,242],[74,222,128],[255,141,102],[192,132,252],[45,212,191]];put('a',BW(RAW));
+ const top=o.reduce((a,b)=>!a||b.n>a.n?b:a,null),q=put('b',i=>{const k=l[i];return!k?[16,20,24]:!ok[k-1]?[52,60,70]:o[k-1]===top?[255,200,58]:PAL[k%5]});let n=0;
+ o.forEach((b,i)=>{if(!ok[i])return;n++;if(b.n<30)return;q.strokeStyle='#fff';q.lineWidth=1;q.strokeRect(b.a-.5,b.b-.5,b.c-b.a+2,b.d-b.b+2)});
+ if(top&&ok[o.indexOf(top)]){q.strokeStyle='#e11d48';q.lineWidth=2.5;q.beginPath();q.moveTo(top.x-9,top.y);q.lineTo(top.x+9,top.y);q.moveTo(top.x,top.y-9);q.lineTo(top.x,top.y+9);q.stroke()}
+ cap('色で抜いた結果（ごみが混ざっている）','つながった画素ごとに色分け',n?`かたまり ${n} 個。いちばん大きい物の重心 (u, v) = (${n0(top.x)}, ${n0(top.y)})`:'かたまりが残っていません。下限を下げてください')}
+drag('a',(e,dx,dy,c)=>{const r=c.getBoundingClientRect(),x=Math.round((e.clientX-r.left)/r.width*W),y=Math.round((e.clientY-r.top)/r.height*H),s=cur();if(s==='pixel'){S.u=Math.min(311,Math.max(8,x));S.v=Math.min(193,Math.max(6,y))}else if(s==='edge')S.row=Math.min(190,Math.max(10,y));else return;draw()});
+draw();
+}
+</script>
+</body>
+</html>
