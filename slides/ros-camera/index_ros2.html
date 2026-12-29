@@ -306,27 +306,105 @@
                 </section>
             </section>
 
-            <!-- スライド7: カメラの外部パラメータ調整 -->
+            <!-- スライド7: カメラの外部パラメータ（縦に1枚ずつ） -->
             <section>
                 <section>
-                    <h2>カメラの外部パラメータ調整</h2>
-                    <ul>
-                        <li>カメラとロボット間の位置関係</li>
-                        <li>座標系変換パラメータ</li>
-                        <li>Hand-Eye Calibration</li>
-                        <li>Eye-to-Hand / Eye-in-Hand</li>
-                        <li>TFによる座標系管理</li>
+                    <h2 class="msg">カメラの外部パラメータ</h2>
+                    <svg viewBox="0 0 960 250" style="width: 100%;" role="img" aria-label="ベースから手先、カメラ、部品までのつながり">
+                        <defs><marker id="e-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#cbd5e1"/></marker><marker id="e-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ff8d66"/></marker></defs>
+                        <g text-anchor="middle" fill="#f2f4f6" font-size="22" font-weight="bold">
+                            <g stroke-width="2"><rect x="10" y="80" width="130" height="70" rx="10" fill="#334155" stroke="#cbd5e1"/><rect x="280" y="80" width="130" height="70" rx="10" fill="#334155" stroke="#cbd5e1"/><rect x="550" y="80" width="130" height="70" rx="10" fill="#1e3a5f" stroke="#7dd3fc"/><rect x="820" y="80" width="130" height="70" rx="10" fill="#3b2f1e" stroke="#fbbf24"/></g>
+                            <text x="75" y="123">ベース</text><text x="345" y="123">手先</text><text x="615" y="123">カメラ</text><text x="885" y="123">部品</text>
+                            <path d="M144 115h130" stroke="#cbd5e1" stroke-width="4" marker-end="url(#e-a)"/><path d="M414 115h130" stroke="#ff8d66" stroke-width="6" marker-end="url(#e-r)"/><path d="M684 115h130" stroke="#cbd5e1" stroke-width="4" marker-end="url(#e-a)"/>
+                            <g font-size="18" font-weight="normal"><text x="209" y="180">順運動学で分かる</text><text x="749" y="180">画像と距離で分かる</text></g>
+                            <text x="479" y="60" fill="#ff8d66">外部パラメータ</text><text x="479" y="180" fill="#ff8d66" font-size="18">ここを求める</text>
+                        </g>
+                    </svg>
+                    <p class="note">カメラの位置と向きが分かると、カメラで見た物へ手を動かせる</p>
+                </section>
+
+                <section>
+                    <h2 class="msg">同じ点でも、誰から見るかで座標が変わる</h2>
+                    <p class="full"><a href="interactive_app/camera_extrinsics.html#frame" target="_blank">全画面表示</a></p>
+                    <iframe class="app" data-src="interactive_app/camera_extrinsics.html?step=frame" title="同じ点でも、誰から見るかで座標が変わる"></iframe>
+                    <p class="note">P_robot = R・P_cam + t。R はカメラの向き、t はカメラの位置</p>
+                </section>
+
+                <section>
+                    <h2 class="msg">変換は、掛け算でつながる</h2>
+                    <p class="full"><a href="interactive_app/camera_extrinsics.html#chain" target="_blank">全画面表示</a></p>
+                    <iframe class="app" data-src="interactive_app/camera_extrinsics.html?step=chain" title="変換は、掛け算でつながる"></iframe>
+                    <p class="note">P_base = T_base_gripper・T_gripper_cam・P_cam<br>手先を動かすと P_cam は変わるが、P_base は変わらない</p>
+                </section>
+
+                <section>
+                    <h2 class="msg">カメラの付け方は2つある</h2>
+                    <p class="full"><a href="interactive_app/camera_extrinsics.html#two" target="_blank">全画面表示</a></p>
+                    <iframe class="app" data-src="interactive_app/camera_extrinsics.html?step=two" title="カメラの付け方は2つある"></iframe>
+                    <p class="note">付け方で、求める変換と、動かない組み合わせが入れ替わる</p>
+                </section>
+
+                <section>
+                    <h2 class="msg">PnPで、カメラから見たボードの位置が分かる</h2>
+                    <p class="full"><a href="interactive_app/camera_extrinsics.html#pnp" target="_blank">全画面表示</a></p>
+                    <iframe class="app" data-src="interactive_app/camera_extrinsics.html?step=pnp" title="PnPで、カメラから見たボードの位置が分かる"></iframe>
+                    <p class="note">「f を5%間違える」→「合うまで直す」を試す。ずれは小さいのに、距離だけが狂う</p>
+                </section>
+
+                <section>
+                    <h2 class="msg">CAD値だけでは、向きのズレが遠くで効く</h2>
+                    <p class="full"><a href="interactive_app/camera_extrinsics.html#cad" target="_blank">全画面表示</a></p>
+                    <iframe class="app" data-src="interactive_app/camera_extrinsics.html?step=cad" title="CAD値だけでは、向きのズレが遠くで効く"></iframe>
+                    <p class="note">CAD値は、計算の初期値と、結果が正しいかの確認に使う</p>
+                </section>
+
+                <section>
+                    <h2 class="msg">手先を回さないと、取り付け位置は分からない</h2>
+                    <p class="full"><a href="interactive_app/camera_extrinsics.html#rot" target="_blank">全画面表示</a></p>
+                    <iframe class="app" data-src="interactive_app/camera_extrinsics.html?step=rot" title="手先を回さないと、取り付け位置は分からない"></iframe>
+                    <p class="note">平行移動では、AもBも同じだけ動く。回すと差が出る</p>
+                </section>
+
+                <section>
+                    <h2 class="msg">動かない物は、どこから見ても同じ位置のはず</h2>
+                    <p class="full"><a href="interactive_app/camera_extrinsics.html#he" target="_blank">全画面表示</a></p>
+                    <iframe class="app" data-src="interactive_app/camera_extrinsics.html?step=he" title="動かない物は、どこから見ても同じ位置のはず"></iframe>
+                    <p class="note">平行移動だけで解くと、ばらつきは小さいのに、位置はずれたまま</p>
+                </section>
+
+                <section>
+                    <h2 class="msg">OpenCVでハンドアイを解く</h2>
+                    <pre style="font-size: 0.45em;"><code class="language-python"># T_base_gripper: 各姿勢での手先の4×4行列（順運動学）
+# R_target2cam, t_target2cam: 各姿勢でのボードの位置と向き（solvePnP）
+R_in, t_in = [], []
+for T in T_base_gripper:
+    M = np.linalg.inv(T) if eye_to_hand else T
+    R_in.append(M[:3, :3])
+    t_in.append(M[:3, 3])
+
+R, t = cv2.calibrateHandEye(R_in, t_in, R_target2cam, t_target2cam)
+# eye-in-hand: 手先から見たカメラ / eye-to-hand: ベースから見たカメラ</code></pre>
+                    <ul style="font-size: 0.55em; margin-top: 16px;">
+                        <li>10〜20姿勢を撮る。違う軸のまわりに20〜40°ほど傾ける</li>
+                        <li>ロボットを完全に止めてから、画像と姿勢を同時に記録する</li>
+                        <li>固定カメラでは、手先の姿勢を<strong>逆行列にして</strong>渡す</li>
+                        <li>最後に、手先の先端で印に触れて確かめる</li>
                     </ul>
                 </section>
 
                 <section>
-                    <h2>Hand-Eye Calibration</h2>
-                    <ul>
-                        <li>ロボットハンドとカメラの位置関係決定</li>
-                        <li>複数ポーズでの測定</li>
-                        <li>AX=XB問題の解法</li>
-                        <li>MoveItでのキャリブレーション</li>
-                        <li>easy_handeye パッケージ利用</li>
+                    <h2 class="msg">ROSでは、結果をTFに流す</h2>
+                    <p class="note" style="text-align: left;">1. <a href="https://github.com/marcoesposito1988/easy_handeye2" target="_blank" style="color: #7dd3fc;">easy_handeye2</a> を使うと、姿勢の記録から計算、保存、TFの配信までできる</p>
+                    <p class="note" style="text-align: left;">2. 自分で計算したときは、固定のTFとして配信する（手先カメラの例。単位は m）</p>
+                    <pre style="font-size: 0.48em;"><code class="language-bash">ros2 run tf2_ros static_transform_publisher \
+  --x 0.080 --y 0.0 --z 0.036 \
+  --qx 0.0 --qy 0.0 --qz 0.0 --qw 1.0 \
+  --frame-id tool0 --child-frame-id camera_link</code></pre>
+                    <ul style="font-size: 0.55em; margin-top: 16px;">
+                        <li>計算で求まるのは、レンズの座標系 <code>optical_frame</code> まで</li>
+                        <li><code>camera_link</code> → <code>optical_frame</code> は、カメラのドライバが配信している</li>
+                        <li>その分を戻して、手先 → <code>camera_link</code> に直してから配信する</li>
+                        <li>カメラを付け直したら、校正もやり直す</li>
                     </ul>
                 </section>
             </section>

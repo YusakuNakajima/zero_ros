@@ -1,6 +1,6 @@
 # ROSにおけるカメラの使い方
 
-このスライドは、ROSでのカメラ利用に関する包括的なガイドです。Webカメラから高性能デプスカメラまで、様々なカメラの使い方と処理方法を学習します。約30枚のスライドで構成されています。
+このスライドは、ROSでのカメラ利用に関する包括的なガイドです。Webカメラから高性能デプスカメラまで、様々なカメラの使い方と処理方法を学習します。約40枚のスライドで構成されています。
 
 ## 対象者
 - ROS中級者〜上級者
@@ -10,7 +10,7 @@
 
 ## スライド構成（index_ros1.html / index_ros2.html 共通）
 
-ROS 1版とROS 2版の違いは、タイトルと「ROSでの校正と歪み補正」のコマンドだけ。片方を直したら、もう片方も直す。
+ROS 1版とROS 2版の違いは、タイトルと、「ROSでの校正と歪み補正」「ROSでは、結果をTFに流す」のコマンドだけ。片方を直したら、もう片方も直す。
 
 1. **タイトル**
 2. **カメラの用途**（縦2枚）：4つの用途の画像（物体検出、外観検査、人物認識、環境認識）、2D検出＋距離で3D位置になる図
@@ -18,16 +18,17 @@ ROS 1版とROS 2版の違いは、タイトルと「ROSでの校正と歪み補�
 4. **カメラの使い方（Webカメラ）**（縦6枚）：UVC、ROSのパッケージ
 5. **デプスカメラの使い方（RealSense）**（縦3枚）：PyRealSense、RealSense ROS
 6. **カメラの内部パラメータ**（縦10枚）：全体の流れ → 結像 → ぼけと絞り → ピンホール → f と c → 歪み → 計算の全体 → 校正 → ROSのコマンド → なぜ歪みを取るか
-7. **カメラの外部パラメータ調整**（縦2枚）：Hand-Eye Calibration
+7. **カメラの外部パラメータ**（縦10枚）：全体図 → 座標系 → 4×4行列 → 2つの付け方 → PnP → CAD値 → 回転が必要な理由 → ハンドアイ → OpenCVのコード → ROSのTF
 8. **画像処理**
 9. **ポイントクラウド**（縦3枚）：PCL、Open3D
 10. **まとめ**
 11. **図の出典**：Wikimedia Commonsの画像の作者とライセンス。画像を足したら、ここにも追記する
 
-### アプリ（interactive_app/camera_model.html）
+### アプリ（interactive_app/）
 
-1ファイルに8ステップが入っている。スライドには `?step=名前` で1つずつ埋め込み、全画面表示は `#名前` でタブ付きの画面を開く。
-名前: `lens` `blur` `pinhole` `k` `dist` `all` `calib` `why`
+内部パラメータは `camera_model.html`（8ステップ）、外部パラメータは `camera_extrinsics.html`（7ステップ）。スライドには `?step=名前` で1つずつ埋め込み、全画面表示は `#名前` でタブ付きの画面を開く。
+- `camera_model.html`: `lens` `blur` `pinhole` `k` `dist` `all` `calib` `why`
+- `camera_extrinsics.html`: `frame` `chain` `two` `pnp` `cad` `rot` `he`
 
 ## 主要な学習ポイント
 
@@ -166,6 +167,7 @@ ros-camera/
 ├── index_ros1.html / index_ros2.html  # スライド
 ├── CLAUDE.md                       # このドキュメント
 ├── interactive_app/camera_model.html  # 内部パラメータの学習アプリ
+├── interactive_app/camera_extrinsics.html  # 外部パラメータの学習アプリ
 └── media/                          # 画像・動画ファイル格納用
 ```
 
